@@ -1,32 +1,14 @@
 // Deep Dig rules. No DOM in here, so the same file runs in the page and in node tests.
 const DeepDig = (() => {
-  const W = 9;
-  const STRATA = [
-    { id:'topsoil', name:'Topsoil', note:'Soft ground and no bugs yet.', mines:0.195, ore:.07, air:.022, bugs:0, every:99, drain:1 },
-    { id:'clay', name:'Red clay', note:'Cave bugs live here. Swat them before they lay.', mines:0.210, ore:.08, air:.022, bugs:1, every:9, drain:1 },
-    { id:'gas', name:'Gas seam', note:'Air burns 35% faster, but there are far more air pockets.', mines:0.210, ore:.07, air:.05, bugs:1, every:10, drain:1.35 },
-    { id:'crystal', name:'Crystal vein', note:'Twice the ore, and more mines around it.', mines:0.240, ore:.15, air:.022, bugs:2, every:10, drain:1 },
-    { id:'warren', name:'Bug warren', note:'The queen nests here. Three swats and she drops 15 ore.', mines:0.210, ore:.08, air:.03, bugs:3, every:6, drain:1, queen:true },
-    { id:'black', name:'Blackstone', note:'Too dark to see ore or air until your tunnel is close.', mines:0.230, ore:.11, air:.04, bugs:2, every:8, drain:1, dark:true },
-  ];
-  // kind: gear works by itself, tool is used from the belt
-  const GEAR = [
-    { id:'tank', name:'Bigger tank', text:'Hold 20 more air, and fill it now.', cost:12, max:4 },
-    { id:'filter', name:'Air filter', text:'Air runs out 10% slower.', cost:14, max:4 },
-    { id:'suit', name:'Padded suit', text:'Mines knock out 30% less air.', cost:12, max:2 },
-    { id:'fuse', name:'Fuse cutter', text:'The first mine you hit in each new layer does nothing.', cost:18, max:1 },
-    { id:'nose', name:'Ore nose', text:'Every ore vein pays 1 more.', cost:14, max:2 },
-    { id:'lungs', name:'Deep breaths', text:'Air pockets give 5 more air.', cost:12, max:3 },
-    { id:'swatter', name:'Bug jar', text:'Every bug you swat gives 4 air.', cost:10, max:2 },
-    { id:'detector', name:'Mine detector', text:'Flags 3 mines for you in each new layer.', cost:14, max:2 },
-    { id:'boots', name:'Heavy boots', text:'Bugs take twice as long to lay a mine.', cost:11, max:1 },
-    { id:'reserve', name:'Reserve bottle', text:'Run out of air once and wake up with 40.', cost:22, max:1 },
-    { id:'dynamite', name:'TNT x2', text:'Clears a 3 by 3 patch, mines and all.', cost:10, tool:'dynamite', n:2 },
-    { id:'drill', name:'Drill x2', text:'Bores 4 tiles straight down, through anything.', cost:11, tool:'drill', n:2 },
-    { id:'canary', name:'Canary seed x3', text:'The canary points out a safe tile when you ask.', cost:8, tool:'canary', n:3 },
-    { id:'spray', name:'Bug spray', text:'Clears every bug and keeps them away for 25 seconds.', cost:7, tool:'spray', n:1 },
-  ];
-  const BLAST = 16, POCKET = 12, LAYER_AIR = 30;
+  const node = typeof module !== 'undefined', W = 9;
+  const { LAYERS, TILES } = node ? require('./layers.js') : LAYERDATA;
+  const { GEAR, SETS } = node ? require('./gear.js') : GEARDATA;
+  const BUGS = node ? require('./bugs.js') : BUGDATA;
+  const MT = node ? require('./meta.js') : META;
+  const JOBL = node ? require('./jobs.js') : JOBS;
+  const GEARBY = Object.fromEntries(GEAR.map(x => [x.id, x]));
+  const BOTTLE = { id: 'air', name: 'Air bottle', text: 'Breathe in 30 air right now.', cost: 6, rarity: 'common', tags: ['air'] };
+  const GROW = L => Math.pow(1.18, L) * Math.pow(1.01, L * L); // how much faster air runs out in layer L
 
   function rnd(s) { // mulberry32 with its state kept in s, so a saved game carries on identically
     s.rng = (s.rng + 0x6D2B79F5) | 0;
@@ -49,16 +31,18 @@ const DeepDig = (() => {
   // The shaft is one grid that only ever grows. A layer is a run of rows added to the bottom of it, starting
   // with a timbered row that holds no mines.
   function addLayer(s) {
-    const g = s.g, i = g.layers.length, kind = i % STRATA.length, def = STRATA[kind], lap = Math.floor(i / STRATA.length);
-    const h = 14 + Math.min(i, 13) * 2, dens = Math.min(.27, def.mines + lap * .02), start = g.h;
+    const g = s.g, i = g.layers.length, kind = i % LAYERS.length, def = LAYERS[kind], lap = Math.floor(i / LAYERS.length);
+    const h = 14 + Math.min(i, 13) * 2, dens = Math.min(.28, def.mines + lap * .02), start = g.h;
     g.layers.push({ start, kind, lap }); g.h += h;
     for (let k = 0; k < h; k++) for (let c = 0; c < W; c++) {
-      const t = { r: start + k, c, k: kind, beam: !k, mine: false, open: false, flag: false, loot: null, tip: false, fresh: 0, boom: false };
+      const t = { r: start + k, c, k: kind, beam: !k, mine: false, open: false, flag: false, loot: null, tip: false, fresh: 0, boom: false, hard: 0 };
       if (k > 0) {
-        const x = rnd(s);
-        if (x < def.ore) t.loot = 'ore';
-        else if (x < def.ore + def.air) t.loot = 'air';
-        else if (rnd(s) < dens && !(k <= 2 && c >= 3 && c <= 5)) t.mine = true;
+        let x = rnd(s);
+        for (const id in def.loot) { if (x < def.loot[id]) { t.loot = id; break; } x -= def.loot[id]; }
+        if (!t.loot) {
+          if (rnd(s) < dens && !(k <= 2 && c >= 3 && c <= 5)) t.mine = true;
+          if (def.hard && k > 2 && rnd(s) < def.hard) t.hard = 1;
+        }
       }
       g.t.push(t);
     }
@@ -67,8 +51,9 @@ const DeepDig = (() => {
   // Ore and air pockets are always safe. In dark rock they only show close to the tunnel.
   function seen(g, t) {
     if (!t.loot || t.open) return false;
-    if (!STRATA[t.k].dark) return true;
-    for (let y = t.r - 2; y <= t.r + 2; y++) for (let x = t.c - 2; x <= t.c + 2; x++) { const q = at(g, y, x); if (q && q.open) return true; }
+    if (!LAYERS[t.k].dark) return true;
+    const L = g.lamp || 2;
+    for (let y = t.r - L; y <= t.r + L; y++) for (let x = t.c - L; x <= t.c + L; x++) { const q = at(g, y, x); if (q && q.open) return true; }
     return false;
   }
 
@@ -126,201 +111,260 @@ const DeepDig = (() => {
     return { safe, mines };
   }
 
-  function create(seed) {
-    const s = { rng: seed | 0, W, phase: 'ready', air: 110, cap: 110, ore: 0, oreAll: 0, depth: 0, layer: 0, laid: 0, paid: 0, time: 0,
-      gear: {}, tools: { dynamite: 1, drill: 0, canary: 1, spray: 0 }, bugs: [], nextBug: 6, quiet: 0, bugId: 1,
-      swats: 0, hits: 0, fuse: false, stuck: 0, offers: [], miner: { r: 0, c: 4 }, cause: '', g: { h: 0, t: [], layers: [] } };
+  function create(seed, o = {}) {
+    const s = { rng: seed | 0, W, phase: 'ready', air: 110, cap: 110, ore: o.startOre || 0, oreAll: 0, depth: 0, layer: 0, laid: 0, paid: 0, time: 0,
+      gear: {}, tools: { dynamite: 1, canary: 1 }, bugs: [], nextBug: 6, quiet: 0, bugId: 1, v: {},
+      swats: 0, hits: 0, bosses: 0, flagsRight: 0, relicsFound: 0, stuck: 0, offers: [], miner: { r: 0, c: 4 }, cause: '',
+      minerId: o.minerId || MT.MINERS[0].id, perks: o.perks || [], daily: !!o.daily, g: { h: 0, t: [], layers: [], lamp: 2 } };
     addLayer(s); addLayer(s);
-    return wrap(s);
+    const m = MT.MINERS.find(m => m.id === s.minerId) || MT.MINERS[0];
+    for (const kit of [m.tools || {}, o.startTools || {}]) for (const k in kit) s.tools[k] = (s.tools[k] || 0) + kit[k];
+    for (const k in m.gear || {}) s.gear[k] = m.gear[k];
+    const G = wrap(s); s.air = s.cap; return G;
   }
 
   function wrap(s) {
-    let ev = [];
-    const emit = (t, o) => ev.push({ t, ...o });
+    let ev = [], deep = 0, dirty = false;
+    const g = s.g, G = { s };
+    const emit = (t, o) => { ev.push({ ...o, t }); };
     const own = id => s.gear[id] || 0;
-    const here = () => s.g.layers[s.layer];
-    const def = () => STRATA[here().kind];
-    const drain = () => def().drain * Math.pow(1.15, s.layer) * Math.pow(.9, own('filter'));
-    const blast = () => Math.round((BLAST + s.layer) * Math.pow(.7, own('suit')));
+    const here = () => g.layers[s.layer], def = () => LAYERS[here().kind];
+    const miner = MT.MINERS.find(m => m.id === s.minerId) || MT.MINERS[0];
+    const tagged = tag => Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id] && (GEARBY[id].tags || []).includes(tag)).length;
+    const sets = () => SETS.filter(x => tagged(x.tag) >= x.need);
+    // Everything that can change a number or react to an event: the layer, the miner, permanent upgrades, gear and sets.
+    let list = null, listFor = -1;
+    function sources() {
+      if (list && listFor === s.layer) return list;
+      list = [[def(), 1], [miner, 1], ...s.perks.map(p => [MT.PERKS.find(q => q.id === p.id) || {}, p.n]),
+        ...Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id]).map(id => [GEARBY[id], s.gear[id]]), ...sets().map(x => [x, 1])];
+      listFor = s.layer; return list;
+    }
+    const BASE = { drain: 1, cap: 110, pocket: 12, oreGain: 1, price: 1, layerAir: 30, flagPay: 1, offers: 4, luck: 0, layTime: 3.4, bugEvery: 1, swatDamage: 1, swatOre: 0, lamp: 2 };
+    function stat(k) {
+      let v = k === 'blast' ? 16 + s.layer : BASE[k];
+      for (const [x, n] of sources()) if (x.mod && x.mod[k]) v = x.mod[k](v, n, G);
+      return v;
+    }
+    // One optional side job per layer. It pays the moment it is done, and nothing is lost by ignoring it.
+    function work(k, a) {
+      const j = s.job, d = j && JOBL.find(x => x.id === j.id); if (!d || j.done || j.failed || !d.on[k]) return;
+      d.on[k](G, a, j); if (j.failed || j.n < d.goal) return;
+      j.done = true; s.jobs = (s.jobs || 0) + 1; const w = d.reward, got = [];
+      if (w.ore) { gain(w.ore); got.push('+' + w.ore + ' ore'); }
+      if (w.air) { breathe(w.air); got.push('+' + w.air + ' air'); }
+      emit('job', { r: s.miner.r, c: s.miner.c, text: d.text }); say('Job done', got.length ? got.join(' and ') : 'You earned new gear.');
+      if (w.gear) give(rollGear(w.gear));
+    }
+    function newJob() {
+      const pool = JOBL.filter(d => s.layer >= d.min && (!s.job || d.id !== s.job.id) && (!d.can || d.can(G)));
+      s.job = pool.length ? { id: pick(s, pool).id, n: 0, failed: false } : null;
+    }
+    const jobInfo = () => { const d = s.job && JOBL.find(x => x.id === s.job.id); return d ? { ...s.job, text: d.text, goal: d.goal, reward: d.reward } : null; };
+    function hook(k, a) {
+      if (k !== 'layer' && k !== 'dying') work(k, a);
+      if (deep > 5 && k !== 'dying') return false; // gear that sets off other gear stops after a few links
+      deep++; let hit = false;
+      for (const [x, n] of [...sources()]) if (x.on && x.on[k]) { hit = x.on[k](G, a, n) === true || hit; if (hit && k === 'dying') break; }
+      deep--; return hit;
+    }
+    function changed() {
+      list = null; s.cap = Math.max(20, Math.round(stat('cap'))); s.air = Math.min(s.air, s.cap); g.lamp = Math.round(stat('lamp'));
+      s.v.sets = s.v.sets || []; for (const x of sets()) if (!s.v.sets.includes(x.id)) { s.v.sets.push(x.id); emit('setbonus', { r: s.miner.r, c: s.miner.c }); say(x.name, x.text); }
+    }
+    const say = (title, text) => emit('say', { title, text });
+    const pop = (r, c, text, color) => emit('pop', { r, c, text, color });
     const breathe = n => { s.air = Math.min(s.cap, s.air + n); };
+    const gain = (n, r = s.miner.r, c = s.miner.c) => { n = Math.max(0, Math.round(n)); if (!n) return; s.ore += n; s.oreAll += n; emit('ore', { r, c, n }); };
+    function hurt(n, cause) { if (s.phase !== 'dig') return; s.air -= n; s.cause = cause || 'your air ran out'; if (s.air <= 0) out(); }
+    function out() {
+      if (hook('dying')) { s.air = Math.max(1, s.air); changed(); emit('revive', {}); return; }
+      s.air = 0; s.phase = 'over'; emit('over', {});
+    }
 
     function openOne(t) {
-      t.open = true; t.flag = false; t.tip = false; t.fresh = 0;
-      if (t.r) s.depth = Math.max(s.depth, t.r);
-      if (t.loot === 'ore') { const n = 1 + own('nose') + Math.floor(s.layer / 4); s.ore += n; s.oreAll += n; emit('ore', { r: t.r, c: t.c, n }); }
-      if (t.loot === 'air') { const n = POCKET + 5 * own('lungs'); breathe(n); emit('air', { r: t.r, c: t.c, n }); }
-      t.loot = null;
+      if (t.open) return;
+      t.open = true; t.flag = false; t.tip = false; t.fresh = 0; t.hard = 0;
+      if (!t.beam) s.depth = Math.max(s.depth, t.r);
+      const id = t.loot; t.loot = null; t.was = id;
+      hook('open', t);
+      if (id) { TILES[id].open(G, t); if (id !== 'ore' && id !== 'air') emit('loot', { r: t.r, c: t.c, id }); hook('loot', t); }
     }
+    const lowest = () => { for (let i = g.t.length - 1; i > 0; i--) if (g.t[i].open) return g.t[i].r; return 0; };
     // Zeros open their neighbours. Also run after a mine disappears, since that can turn a number into a zero.
     function settle() {
-      const q = s.g.t.filter(t => t.open && count(s.g, t) === 0);
+      const q = g.t.slice(Math.max(0, lowest() - 60) * W).filter(t => t.open && count(g, t) === 0);
       while (q.length) {
         const t = q.pop();
-        for (const n of near(s.g, t.r, t.c)) if (!n.open && !n.flag && !n.mine) { openOne(n); if (count(s.g, n) === 0) q.push(n); }
+        for (const n of near(g, t.r, t.c)) if (!n.open && !n.flag && !n.mine) { openOne(n); if (count(g, n) === 0) q.push(n); }
       }
     }
     function after() {
-      settle(); s.stuck = 0;
+      dirty = false; settle(); s.stuck = 0;
       // Break through to the next timbered row and the dig simply carries on into the next layer.
       while (s.phase === 'dig') {
-        const n = s.g.layers[s.layer + 1].start;
-        if (!s.g.t.slice((n - 1) * W, (n + 1) * W).some(t => t.open)) break;
+        const n = g.layers[s.layer + 1].start;
+        if (!g.t.slice((n - 1) * W, (n + 1) * W).some(t => t.open)) break;
         arrive(n);
       }
     }
     function arrive(n) {
-      const fl = s.g.t.slice(s.paid * W, n * W).filter(t => t.flag), good = fl.filter(t => t.mine).length, bad = fl.length - good;
-      const pay = Math.max(0, good - bad * 2); s.ore += pay; s.oreAll += pay; s.paid = n;
-      breathe(LAYER_AIR); s.layer++; addLayer(s); emit('arrive', { r: n, c: 4, good, bad, pay }); begin(n); settle();
+      const fl = g.t.slice(s.paid * W, n * W).filter(t => t.flag), good = fl.filter(t => t.mine).length, bad = fl.length - good;
+      const pay = Math.max(0, Math.round(good * stat('flagPay')) - bad * 2), air = Math.round(stat('layerAir'));
+      s.ore += pay; s.oreAll += pay; s.paid = n; s.flagsRight += good;
+      work('layer', { good, bad, pay });
+      breathe(air); s.layer++; addLayer(s); list = null; emit('arrive', { r: n, c: 4, good, bad, pay, air }); begin(n, { good, bad, pay }); settle();
     }
-    function boom(t) {
-      t.mine = false; t.boom = true; openOne(t); s.hits++; 
-      if (own('fuse') && s.fuse) { s.fuse = false; emit('dud', { r: t.r, c: t.c }); return; }
-      const n = blast(); s.air -= n; s.cause = 'a mine took the last of your air';
-      emit('boom', { r: t.r, c: t.c, n });
-      if (s.air <= 0) out();
+    function begin(row, info) {
+      s.laid = 0; s.nextBug = def().every * .7; s.stuck = 0; changed(); stock();
+      for (let c = 0; c < W; c++) openOne(g.t[row * W + c]);
+      hook('layer', info || { good: 0, bad: 0, pay: 0 });
+      newJob();
+      if (def().boss) spawn(def().boss, row);
     }
-    function out() {
-      if (own('reserve')) { s.gear.reserve = 0; s.used = true; s.air = 40; emit('revive', {}); return; }
-      s.air = 0; s.phase = 'over'; emit('over', {});
+    function detonate(t) {
+      if (!t.mine || t.open) return;
+      t.mine = false; t.boom = true; openOne(t); s.hits++;
+      if (hook('blast', t)) { emit('dud', { r: t.r, c: t.c }); return; }
+      const n = Math.max(1, Math.round(stat('blast')));
+      emit('boom', { r: t.r, c: t.c, n }); hurt(n, 'a mine took the last of your air');
     }
-    function hit(t) { if (t.mine) boom(t); else openOne(t); }
+    function clear(t) { if (!t || t.open) return; t.mine = false; t.flag = false; openOne(t); dirty = true; }
+    function unMine(t) { if (t && t.mine) { t.mine = false; dirty = true; s.stuck = 0; } }
 
     function dig(r, c) {
-      const t = at(s.g, r, c);
+      const t = at(g, r, c);
       if (s.phase !== 'dig' || !t) return false;
       if (t.open) return chord(t);
-      if (t.flag || !reach(s.g, t)) { emit('no', { r, c }); return false; }
+      if (t.flag || !reach(g, t)) { emit('no', { r, c }); return false; }
       for (const b of s.bugs) if (b.lay && b.lay.r === r && b.lay.c === c) { b.lay = null; b.wait = 3; }
-      s.idle = false; s.miner = { r, c }; emit('dig', { r, c }); hit(t); after(); return true;
+      s.idle = false; s.miner = { r, c }; emit('dig', { r, c });
+      if (t.hard > 0 && !t.mine) { t.hard--; t.cracked = true; emit('crack', { r, c }); return true; }
+      if (t.mine) detonate(t); else openOne(t);
+      hook('dig', t); after(); return true;
     }
     function chord(t) {
-      const ns = near(s.g, t.r, t.c), n = count(s.g, t), shut = ns.filter(q => !q.open && !q.flag);
-      if (!n || !shut.length || ns.filter(q => q.flag).length !== n) { s.miner = { r: t.r, c: t.c }; return false; }
-      s.miner = { r: t.r, c: t.c }; emit('dig', { r: t.r, c: t.c });
-      for (const q of shut) if (s.phase === 'dig') hit(q);
+      const ns = near(g, t.r, t.c), n = count(g, t), shut = ns.filter(q => !q.open && !q.flag);
+      s.miner = { r: t.r, c: t.c };
+      if (!n || !shut.length || ns.filter(q => q.flag).length !== n) return false;
+      s.idle = false; emit('dig', { r: t.r, c: t.c });
+      for (const q of shut) if (s.phase === 'dig' && !q.open && !q.flag) { if (q.mine) detonate(q); else openOne(q); hook('dig', q); }
       after(); return true;
     }
     function flag(r, c) {
-      const t = at(s.g, r, c);
+      const t = at(g, r, c);
       if (s.phase !== 'dig' || !t || t.open) return false;
-      t.flag = !t.flag; emit('flag', { r, c, on: t.flag }); return true;
+      t.flag = !t.flag; if (!t.flag) dirty = true; emit('flag', { r, c, on: t.flag }); hook('flag', t); return true;
+    }
+    function kill(b) {
+      if (!s.bugs.includes(b)) return;
+      const d = BUGS[b.kind]; s.bugs = s.bugs.filter(q => q !== b); s.swats++;
+      gain((b.ore ?? d.ore) + stat('swatOre'), b.r, b.c); emit('kill', { r: b.r, c: b.c, kind: b.kind });
+      if (d.boss) { s.bosses++; const id = rollGear('rare'); say(d.name + ' beaten', 'It was guarding a relic. You take it.'); give(id); }
+      hook('kill', b); changed(); // some gear grows with kills
     }
     function swat(id) {
       const b = s.bugs.find(b => b.id === id);
       if (s.phase !== 'dig' || !b) return false;
-      s.miner = { r: b.r, c: b.c }; b.hp--; b.lay = null; b.wait = 1.6;
-      emit('swat', { r: b.r, c: b.c, dead: b.hp <= 0 });
-      if (b.hp <= 0) {
-        s.bugs = s.bugs.filter(q => q !== b); s.swats++;
-        const n = b.kind === 'queen' ? 15 : 1; s.ore += n; s.oreAll += n; emit('ore', { r: b.r, c: b.c, n });
-        if (own('swatter')) breathe(4 * own('swatter'));
-      }
-      return true;
+      s.miner = { r: b.r, c: b.c };
+      if (b.shut) { emit('clang', { r: b.r, c: b.c }); return true; }
+      b.hp -= stat('swatDamage'); b.lay = null; b.chew = null; b.fuse = null; b.wait = Math.max(1, b.wait);
+      emit('swat', { r: b.r, c: b.c, dead: b.hp <= 0, boss: BUGS[b.kind].boss });
+      if (b.hp <= 0) kill(b);
+      hook('swat', b); if (dirty) after(); return true;
     }
     function use(id, r, c) {
-      if (s.phase !== 'dig' || !s.tools[id]) return false;
-      if (id === 'dynamite' || id === 'drill') {
-        const t = at(s.g, r, c);
-        if (!t || !(t.open || reach(s.g, t))) { emit('no', { r, c }); return false; }
-        const area = id === 'dynamite' ? [t, ...near(s.g, r, c)] : [0, 1, 2, 3].map(d => at(s.g, r + d, c)).filter(Boolean);
-        s.idle = false; s.tools[id]--; emit(id, { r, c });
-        s.bugs = s.bugs.filter(b => !area.some(q => q.r === b.r && q.c === b.c) || (s.swats++, false));
-        for (const q of area) if (!q.open) { q.mine = false; openOne(q); }
-        const last = area.reduce((a, q) => q.r > a.r ? q : a); s.miner = { r: last.r, c }; after(); return true;
-      }
-      if (id === 'canary') { if (!point()) return false; s.tools.canary--; return true; }
-      if (id === 'spray') { s.tools.spray--; s.bugs = []; s.quiet = 25; emit('spray', {}); return true; }
-      return false;
+      const x = GEARBY[id]; if (s.phase !== 'dig' || !s.tools[id] || !x || !x.use) return false;
+      const t = r == null ? null : at(g, r, c); if (x.aim && !t) return false;
+      s.idle = false;
+      if (!x.use(G, t)) { if (t) emit('no', { r, c }); return false; }
+      s.tools[id]--; if (t && t.open) s.miner = { r, c };
+      hook('tool', id); after(); return true;
     }
     // Nobody is ever forced to guess: with nothing provable near the bottom, the canary marks a safe tile for free.
-    const lowest = () => s.g.t.reduce((m, t) => t.open ? Math.max(m, t.r) : m, 0);
     function point() {
-      const known = prove(s.g, lowest() - 30).safe;
-      const front = s.g.t.filter(t => reach(s.g, t) && !t.tip).sort((a, b) => b.r - a.r);
+      const low = lowest(), known = prove(g, low - 30).safe;
+      const front = g.t.slice(Math.max(0, low - 60) * W).filter(t => reach(g, t) && !t.tip).sort((a, b) => b.r - a.r);
       let t = front.find(t => !t.mine && !t.flag && !known.has(t.r * W + t.c)) || front.find(t => !t.mine);
-      if (!t) { t = front[0]; if (!t) return false; t.mine = false; }
+      if (!t) { t = front[0]; if (!t) return false; t.mine = false; dirty = true; }
       t.flag = false; t.tip = true; emit('tip', { r: t.r, c: t.c }); return true;
     }
     function hasMove() {
-      const { safe } = prove(s.g, lowest() - 30), low = lowest() - 4;
-      return s.g.t.some(t => t.r >= low && safe.has(t.r * W + t.c) && reach(s.g, t));
+      const low = lowest(), { safe } = prove(g, low - 30);
+      return g.t.slice(Math.max(0, low - 4) * W).some(t => safe.has(t.r * W + t.c) && reach(g, t));
     }
 
-    function stock() {
-      const pool = GEAR.filter(x => x.tool || own(x.id) < x.max && !(x.id === 'reserve' && s.used)), gearLeft = pool.some(x => !x.tool), o = [];
-      while (o.length < 4) { const x = pick(s, pool); if (!o.some(q => q.id === x.id) && !(gearLeft && o.length === 3 && o.every(q => GEAR.find(z => z.id === q.id).tool) && x.tool)) o.push({ id: x.id, sold: false }); }
-      s.offers = [{ id: 'air', sold: false }, ...o];
+    // ---- gear
+    const free = x => x.tool || (own(x.id) < (x.max || 1) && !(x.id === 'reserve' && s.used));
+    function rollGear(rarity) {
+      const luck = stat('luck') + Math.min(.3, s.layer * .03);
+      const want = rarity || (z => z < .02 + luck * .12 ? 'legendary' : z < .12 + luck * .4 ? 'rare' : z < .42 + luck * .4 ? 'uncommon' : 'common')(rnd(s));
+      const pool = GEAR.filter(x => x.rarity === want && free(x));
+      if (pool.length) return pick(s, pool).id;
+      return want === 'cursed' ? rollGear('rare') : 'canary';
     }
-    const item = id => id === 'air' ? { id, name: 'Air bottle', text: 'Breathe in 30 air right now.', cost: 6 } : GEAR.find(x => x.id === id);
-    const price = id => { const x = item(id); return x.cost + (x.max ? own(id) * 6 : 0) + s.layer * (id === 'air' ? 1 : 0); };
+    function own1(id) { const x = GEARBY[id]; if (x.tool) s.tools[id] = (s.tools[id] || 0) + (x.uses || 1); else s.gear[id] = Math.min(x.max || 1, own(id) + 1); s.relicsFound += x.tool ? 0 : 1; changed(); hook('got', id); }
+    function give(id) { if (!GEARBY[id]) return; own1(id); emit('relic', { r: s.miner.r, c: s.miner.c, id }); }
+    function stock() {
+      const keep = s.offers.filter(o => o.free && !o.sold), n = Math.max(1, Math.round(stat('offers'))), o = [];
+      for (let i = 0; i < 60 && o.length < n; i++) { const id = rollGear(); if (!o.some(q => q.id === id)) o.push({ id, sold: false }); }
+      s.offers = [{ id: 'air', sold: false }, ...o, ...keep];
+    }
+    const item = id => id === 'air' ? BOTTLE : GEARBY[id];
+    const price = (id, isFree) => { if (isFree) return 0; const x = item(id); return Math.max(1, Math.round((x.cost * (1 + (x.tool ? 0 : own(id) * .4) + s.layer * .12)) * stat('price'))); };
     function buy(k) {
       const o = s.offers[k];
-      if (s.phase !== 'dig' || !o || o.sold || s.ore < price(o.id)) return false;
-      s.ore -= price(o.id); o.sold = true; const x = item(o.id);
-      if (o.id === 'air') breathe(30);
-      else if (x.tool) s.tools[x.tool] += x.n;
-      else { s.gear[o.id] = own(o.id) + 1; if (o.id === 'tank') { s.cap += 20; s.air = s.cap; } }
-      emit('buy', {}); return true;
+      if (s.phase !== 'dig' || !o || o.sold || s.ore < price(o.id, o.free) || (o.id !== 'air' && !free(GEARBY[o.id]))) return false;
+      s.ore -= price(o.id, o.free); o.sold = true;
+      if (o.id === 'air') { breathe(30); hook('buy', 'air'); } else { own1(o.id); hook('buy', o.id); }
+      emit('buy', { r: s.miner.r, c: s.miner.c }); return true;
     }
     function reroll() { if (s.phase !== 'dig' || s.ore < 3) return false; s.ore -= 3; const a = s.offers[0]; stock(); s.offers[0] = a; return true; }
-    function begin(row) {
-      s.fuse = !!own('fuse'); s.laid = 0; s.nextBug = def().every * .7; s.stuck = 0; stock();
-      for (let c = 0; c < W; c++) openOne(s.g.t[row * W + c]);
-      let k = 3 * own('detector');
-      for (const t of s.g.t.slice((row + 2) * W)) if (k && t.mine) { t.flag = true; k--; }
-      if (def().queen) spawn('queen', row);
-    }
     function start() { if (s.phase !== 'ready') return; s.phase = 'dig'; s.idle = true; begin(0); settle(); emit('layer', {}); }
 
-    // ---- bugs: walk the tunnel, pick a wall tile, shake it for a while, then leave a mine in it
-    function spots(b) {
-      const low = lowest();
-      return near(s.g, b.r, b.c).filter(t => !t.open && !t.mine && !t.flag && !t.loot && !t.tip && t.r >= low - 5
-        && near(s.g, t.r, t.c).every(q => !q.open || count(s.g, q) < 5)
-        && !s.bugs.some(o => o.lay && o.lay.r === t.r && o.lay.c === t.c));
-    }
+    // ---- bugs: what each kind does lives in bugs.js, what they may do to the rock lives here
+    const plain = t => !t.open && !t.mine && !t.flag && !t.loot && !t.tip && !t.beam && near(g, t.r, t.c).every(q => !q.open || count(g, q) < 5);
+    const canLay = b => s.laid >= 5 + s.layer ? [] : near(g, b.r, b.c).filter(t => plain(t) && t.r >= lowest() - 5 && !s.bugs.some(o => o !== b && o.lay && o.lay.r === t.r && o.lay.c === t.c));
+    function setMine(t) { if (!t || !plain(t) || s.laid >= 5 + s.layer) return false; t.mine = true; s.laid++; s.stuck = 0; hook('laid', t); return true; }
     function spawn(kind, row) {
-      const open = s.g.t.filter(t => t.open && Math.abs(t.r - s.miner.r) + Math.abs(t.c - s.miner.c) > 2 && !s.bugs.some(b => b.r === t.r && b.c === t.c));
+      const d = BUGS[kind], low = lowest(), mid = row ?? low, open = g.t.slice(Math.max(0, mid - 6) * W, (mid + 7) * W).filter(t => t.open && !s.bugs.some(b => b.r === t.r && b.c === t.c));
       if (!open.length) return;
-      const low = lowest(), close = open.filter(t => t.r >= low - 6), t = row != null ? s.g.t[row * W + (s.miner.c < 4 ? 7 : 1)] : pick(s, close.length ? close : open);
-      const b = { id: s.bugId++, kind, r: t.r, c: t.c, pr: t.r, pc: t.c, hp: kind === 'queen' ? 3 : 1, wait: 1.2, lay: null, left: 0, laid: 0 };
-      s.bugs.push(b); emit('bug', { r: b.r, c: b.c, kind });
+      const far = open.filter(t => Math.abs(t.r - s.miner.r) + Math.abs(t.c - s.miner.c) > 2 && (row == null || Math.abs(t.r - row) < 3)), t = pick(s, far.length ? far : open);
+      const b = { id: s.bugId++, kind, r: t.r, c: t.c, pr: t.r, pc: t.c, hp: d.hp, max: d.hp, wait: 1.2, lay: null, left: 0, full: 1, laid: 0 };
+      s.bugs.push(b); emit('bug', { r: b.r, c: b.c, kind }); return b;
     }
-    function moveBug(b, dt) {
-      if (b.lay) {
-        b.left -= dt; if (b.left > 0) return;
-        const t = at(s.g, b.lay.r, b.lay.c); b.lay = null; b.wait = 2.5;
-        if (t.open || t.flag || t.tip || t.mine) return;
-        t.mine = true; t.fresh = 4; b.laid++; s.laid++; s.stuck = 0; emit('laid', { r: t.r, c: t.c });
-        if (b.laid >= 3 && b.kind !== 'queen') { s.bugs = s.bugs.filter(q => q !== b); emit('gone', { r: b.r, c: b.c }); }
-        return;
-      }
-      b.wait -= dt; if (b.wait > 0) return;
-      const cap = 5 + s.layer, sp = s.laid < cap ? spots(b) : [];
-      if (sp.length && rnd(s) < .45) { const t = pick(s, sp); b.lay = { r: t.r, c: t.c }; b.full = b.left = 3.4 * (own('boots') ? 2 : 1); emit('laying', { r: t.r, c: t.c }); return; }
-      const go = near(s.g, b.r, b.c).filter(t => t.open && !s.bugs.some(o => o.r === t.r && o.c === t.c));
-      const low = lowest(), down = go.filter(t => t.r > b.r && b.r < low - 3), t = go.length && pick(s, down.length ? down : go);
-      b.pr = b.r; b.pc = b.c; if (t) { b.r = t.r; b.c = t.c; } b.wait = .55;
+    function newKind() {
+      const k = def().kinds || { layer: 1 }; let z = rnd(s) * Object.values(k).reduce((a, b) => a + b, 0);
+      for (const id in k) if ((z -= k[id]) < 0) return id;
+      return 'layer';
     }
 
     function tick(dt) {
       if (s.phase !== 'dig' || s.idle) return; // the clock waits for the first dig
-      s.time += dt; s.air -= drain() * dt;
-      for (const t of s.g.t) if (t.fresh > 0) t.fresh = Math.max(0, t.fresh - dt);
-      if (s.air <= 0) { s.cause = 'your air ran out'; out(); if (s.phase !== 'dig') return; }
+      s.time += dt;
+      if (s.v.spring > 0) { s.v.spring -= dt; breathe(2 * dt); }
+      if (s.v.freeze > 0) s.v.freeze -= dt;
+      else hurt((def().drain || 1) * stat('drain') * GROW(s.layer) * dt, 'your air ran out');
+      if (s.phase !== 'dig') return;
+      for (const t of g.t.slice(Math.max(0, lowest() - 20) * W)) if (t.fresh > 0) t.fresh = Math.max(0, t.fresh - dt);
       if (s.quiet > 0) s.quiet -= dt;
       else if (def().bugs) {
         s.nextBug -= dt;
-        if (s.nextBug <= 0) { s.nextBug = def().every; if (s.bugs.length < def().bugs + here().lap) spawn('layer'); }
+        if (s.nextBug <= 0) { s.nextBug = def().every * stat('bugEvery'); if (s.bugs.length < def().bugs + here().lap) spawn(newKind()); }
       }
-      for (const b of [...s.bugs]) moveBug(b, dt);
+      if (s.v.dim) s.v.dim = 0; // every living moth sets this again below
+      for (const b of [...s.bugs]) if (s.phase === 'dig' && s.bugs.includes(b)) BUGS[b.kind].act(G, b, dt);
+      if (ev.some(e => e.t === 'chewed')) dirty = true;
+      if (s.phase === 'dig') hook('tick', dt);
+      if (dirty && s.phase === 'dig') after();
       // Checked once per change, a moment after it, so the canary arrives as help and not as a spoiler.
-      if (s.stuck >= 0) { s.stuck += dt; if (s.stuck > 1) { if (!hasMove()) point(); s.stuck = -1; } }
+      if (s.phase === 'dig' && s.stuck >= 0) { s.stuck += dt; if (s.stuck > 1) { if (!hasMove()) point(); s.stuck = -1; } }
     }
-    return { s, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, drain, blast, def,
-      events() { const e = ev; ev = []; return e; } };
+    Object.assign(G, { job: jobInfo, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, def, stat, emit, say, pop, breathe, hurt, gain, clear, settle, detonate, setMine, unMine, spawn, kill, canLay, give, rollGear, sets, miner,
+      tip: point, low: lowest, rnd: () => rnd(s), pick: a => pick(s, a), at: (r, c) => at(g, r, c), near: t => near(g, t.r, t.c), count: t => count(g, t), reach: t => reach(g, t),
+      events() { const e = ev; ev = []; return e; } });
+    changed(); return G;
   }
-  return { W, STRATA, GEAR, create, wrap, prove, count, near, reach, seen, at };
+  return { W, LAYERS, TILES, GEAR, BUGS, create, wrap, prove, count, near, reach, seen, at };
 })();
 if (typeof module !== 'undefined') module.exports = DeepDig;

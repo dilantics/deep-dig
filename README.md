@@ -9,10 +9,14 @@ Play it: https://dilantics.github.io/deep-dig/
 - Air is both the timer and your health. Mines knock some out, air pockets give some back.
 - Cave bugs lay new mines in the walls. Click a bug to swat it.
 - If nothing can be worked out, a canary shows you a safe tile, so you never have to guess.
-- Spend ore on gear at any time.
+- Spend ore on gear at any time. Bosses guard relics, shrines offer cursed ones, and each layer has an optional job.
+- Amber from each run buys permanent upgrades, and goals unlock new miners.
 
 ## Working on it
 
 - `src/core.js` holds the rules and has no page code in it. `src/page.html` is the page.
+- Content lives in its own files: `layers.js` (rock layers and treasures), `gear.js`, `bugs.js`, `jobs.js` (side jobs), `meta.js` (miners, workshop, goals).
+- `art.js` draws everything and `audio.js` makes all the sound.
+- Gear, layers, miners and jobs change the game through `mod` (numbers) and `on` (events), which `core.js` calls.
 - `npm run build` joins them into `index.html`, which is the whole game.
 - `npm test` runs the rule tests. Every push to `main` runs them and then deploys to GitHub Pages.

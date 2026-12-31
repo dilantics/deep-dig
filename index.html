@@ -27,10 +27,12 @@ button:disabled{cursor:default;color:#fff1dc70}button:disabled :is(i,em){color:#
 .low #fill{background:linear-gradient(#ffb0a4,#ff5a4d)}
 #orec{color:var(--ore)}
 #say{margin:8px auto 0;width:fit-content;max-width:100%;background:var(--cream);color:var(--dark);border-radius:12px;padding:8px 14px;font-size:15px;text-align:center;transition:opacity .25s;opacity:0}
+#job{margin:6px auto 0;width:fit-content;max-width:100%;background:#21141fdd;border-radius:10px;padding:4px 12px;font-size:14px;font-weight:700;text-align:center}#job.done{color:var(--ore)}#job.failed{opacity:.6;text-decoration:line-through}#job i{font-style:normal;color:var(--ore)}
 #say.on{opacity:1}
 #say strong{display:block;font:400 18px/1.2 'Bowlby One',Figtree,sans-serif}
 #belt{bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
-#belt button{flex:1;padding:4px 2px;height:56px;box-shadow:0 4px 0 #0006;display:grid;place-items:center;font-size:13px;position:relative;background:#3a2331}
+#belt{overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+#belt button{flex:1 0 56px;white-space:nowrap;padding:4px 2px;height:56px;box-shadow:0 4px 0 #0006;display:grid;place-items:center;font-size:13px;position:relative;background:#3a2331}
 #belt #b-gear.can{background:#15806b;box-shadow:0 4px 0 #0006,0 0 0 2px var(--ore)}
 #belt svg{width:26px;height:26px;display:block}
 #belt i{position:absolute;top:3px;right:7px;font:800 13px/1 Figtree,sans-serif;color:var(--ore)}
@@ -43,7 +45,7 @@ p{margin:0 0 12px}
 #title{background:none;place-items:start center;padding-top:clamp(14px,5vh,60px);text-align:center;pointer-events:none}
 #title>div{background:none;box-shadow:none;padding:0;pointer-events:auto}
 #title h1{font-size:clamp(50px,14vw,92px);color:#2b1526;line-height:.95}
-#title p{color:#2b1526;font-weight:700;font-size:17px;max-width:32em;margin-inline:auto}
+#title>div>p{color:#2b1526;font-weight:700;font-size:17px;max-width:32em;margin-inline:auto}
 .go{background:var(--ore);color:#0c2a25;font-size:19px;padding:12px 30px;box-shadow:0 5px 0 #15806b}
 .go:active{translate:0 3px;box-shadow:0 2px 0 #15806b}
 #how{position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),620px);background:var(--dark);border-radius:16px;padding:14px 18px;font-size:15px;pointer-events:none}
@@ -51,6 +53,14 @@ p{margin:0 0 12px}
 .offer{display:grid;gap:8px;margin:14px 0}
 .offer button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;text-align:left;padding:10px 14px;align-items:center}
 .offer button span{font-weight:500;font-size:14px;line-height:1.35;opacity:.88;grid-column:1}
+.offer button{grid-template-columns:34px minmax(0,1fr) auto!important}.offer u{grid-row:1/3;color:var(--ore)}.offer button span{grid-column:2!important}.offer em{grid-column:3!important}.offer small{font-size:13px;opacity:.85;text-transform:capitalize}
+.r-uncommon{--rc:#8df0a0}.r-rare{--rc:#7cc7ff}.r-legendary{--rc:#ffd23f}.r-cursed{--rc:#ff8a7d}
+.offer button[class]{box-shadow:inset 0 0 0 2px var(--rc,#0000)}[class^=r-] small,[class^=r-]>p b{color:var(--rc,var(--cream))}
+h3{font:400 18px/1.2 'Bowlby One',Figtree,sans-serif;margin:18px 0 8px}
+#owned div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:5px 0;font-size:14px;color:var(--rc,var(--cream))}#owned p{margin:0;color:var(--cream);grid-column:2}#owned svg{width:26px;height:26px}
+.stay{position:sticky;bottom:-16px;background:var(--dark);padding:12px 0 6px}
+.home{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}.home button:not(.go){padding:8px 14px;background:#4a2d3f}
+#won p{margin:0 0 6px;color:var(--ore);font-weight:700}
 .offer em{font:400 18px/1 'Bowlby One',Figtree,sans-serif;color:var(--ore);grid-column:2;grid-row:1/3}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row button{padding:10px 18px}.row .go{flex:1}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
@@ -58,7 +68,7 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
 #top{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(74px + env(safe-area-inset-top,0px));display:grid;gap:6px}
 #top button{width:44px;background:#21141fcc;display:grid;place-items:center;padding:0}
 #top svg{width:20px;height:20px}
-@media(max-width:560px){#top{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:8px;grid-auto-flow:column}#title p{font-size:16px}.offer button{padding:8px 12px}.sheet>div{padding:18px}}
+@media(max-width:560px){#top{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:8px;grid-auto-flow:column}#title p{font-size:16px}#title .home{gap:6px}.stay button{padding:10px 12px;font-size:16px;white-space:nowrap}.home button:not(.go){padding:8px 9px;font-size:15px}.home .go{padding:12px 18px;font-size:18px}body:has(#how:not([hidden])) #top{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.offer button{padding:8px 12px}.sheet>div{padding:18px}}
 @media(max-height:620px){#how li:nth-child(n+4){display:none}}
 </style>
 </head>
@@ -66,11 +76,12 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
 <canvas id="cv" tabindex="0" aria-label="Mine shaft. Arrow keys move, Enter digs, F flags."></canvas>
 <div id="hud" hidden>
   <div id="stats"><div><b id="dep">0</b><small>m</small></div><div id="tank"><div id="fill"></div><span id="airt"></span></div><div id="orec"><b id="oren">0</b><small>ore</small></div></div>
+  <div id="job" hidden></div>
   <div id="say" role="status"></div>
 </div>
 <div id="top"><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button><button id="mute" aria-label="Sound"></button></div>
 <div id="belt" hidden></div>
-<div id="title" class="sheet"><div><h1>Deep Dig</h1><p>One endless shaft, and your air is your life.</p><button class="go" id="start">Start digging</button></div></div>
+<div id="title" class="sheet"><div><h1>Deep Dig</h1><p>One endless shaft, and your air is your life.</p><div class="home"><button class="go" id="start">Start digging</button><button id="more" hidden>Continue last dig</button></div><div class="home"><button id="miners">Miners</button><button id="works">Workshop</button><button id="goals">Goals</button><button id="daily">Daily shaft</button></div></div></div>
 <div id="how"><ul>
   <li>Numbers count the mines touching a tile. Click to dig, right-click or hold to flag.</li>
   <li>You can only dig next to your tunnel. Ore and air pockets are always safe.</li>
@@ -78,39 +89,1303 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
   <li>If nothing can be worked out, the canary shows you a safe tile.</li>
   <li>Spend ore on gear whenever you like. The shaft never ends.</li>
 </ul></div>
-<div id="camp" class="sheet" hidden><div><h2>Gear</h2><p>Your air is holding while you shop. New stock arrives with every layer.</p><div class="offer" id="offers"></div><div class="row"><button id="reroll"></button><button class="go" id="leave">Keep digging</button></div></div></div>
-<div id="over" class="sheet" hidden><div><h2 id="ot"></h2><p id="op"></p><dl id="os"></dl><div class="row"><button class="go" id="again">Dig again</button></div></div></div>
+<div id="camp" class="sheet" hidden><div><h2>Gear</h2><p>Your air is holding while you shop. New stock arrives with every layer.</p><div class="offer" id="offers"></div><div id="owned"></div><div class="row stay"><button id="reroll"></button><button class="go" id="leave">Keep digging</button></div></div></div>
+<div id="over" class="sheet" hidden><div><h2 id="ot"></h2><p id="op"></p><dl id="os"></dl><div id="won"></div><div class="row"><button id="shed">Workshop</button><button class="go" id="again">Dig again</button></div></div></div>
+<div id="meta" class="sheet" hidden></div>
 <div id="held" class="sheet" hidden><div><h2>Paused</h2><p>Your air is holding.</p><div class="row"><button class="go" id="resume">Back to work</button></div></div></div>
+<script>
+// Layers in descent order and what every special tile does. No DOM. Scratch state lives in s.v.
+const LAYERDATA = (() => {
+  const val = (G, k) => (G.s && G.s.v && G.s.v[k]) || 0;
+  const reset = G => { const v = G.s.v; v.evL = G.s.layer; v.ev = null; v.warned = false; v.leak = 0; v.still = 0; v.steps = 0; v.rings = 0; v.soft = 0; };
+  // A repeating event: a warning first, then the event itself a few seconds later.
+  function event(G, dt, every, warn, title, text, fire) {
+    const v = G.s.v;
+    if (v.evL !== G.s.layer) reset(G);
+    if (v.ev == null) v.ev = every * (.7 + G.rnd() * .5);
+    v.ev -= dt;
+    if (!v.warned && v.ev <= warn) { v.warned = true; G.say(title, text); }
+    if (v.ev <= 0) { v.ev = every * (.85 + G.rnd() * .4); v.warned = false; fire(); }
+  }
+  // Undug tiles beside the lower part of the tunnel.
+  function front(G, ok) {
+    const low = G.low(), out = [];
+    for (let r = Math.max(0, low - 7); r <= low + 1; r++) for (let c = 0; c < 9; c++) {
+      const t = G.at(r, c);
+      if (t && !t.open && G.reach(t) && (!ok || ok(t))) out.push(t);
+    }
+    return out;
+  }
+  function openSafe(G, n) {
+    let did = 0;
+    for (let i = 0; i < n; i++) {
+      const a = front(G, t => !t.mine && !t.flag);
+      if (!a.length) break;
+      const t = G.pick(a); G.clear(t); did++;
+    }
+    if (did) G.settle();
+    return did;
+  }
+  const below = (G, n, color) => { const m = G.s.miner; G.pop(m.r, m.c, n, color); };
+  const leak = x => (d, n, G) => val(G, 'leak') > 0 ? d * x : d;
+  const cool = (G, dt) => { const v = G.s.v; if (v.leak > 0) v.leak = Math.max(0, v.leak - dt); };
+
+  const LAYERS = [
+    { id: 'topsoil', name: 'Topsoil', note: 'No bugs. The soft ground swallows the first mine you hit.', pal: ['#8a5a2e', '#b98145', '#5c3a1c', '#24170d'],
+      mines: .195, loot: { ore: .07, air: .024, mushroom: .006, crate: .003 }, hard: 0, bugs: 0, every: 99, kinds: {}, drain: 1, dark: false, boss: null,
+      on: { layer: reset, blast(G, t) { if (G.s.v.soft) return; G.s.v.soft = 1; G.say('Soft ground', 'The soil soaked up that blast. The next one will hurt.'); return true; } } },
+
+    { id: 'clay', name: 'Red clay', note: 'Some clay needs two digs. Bugs work slower in it.', pal: ['#b5432f', '#e0694a', '#7a2819', '#2b100b'],
+      mines: .205, loot: { ore: .08, air: .024, crate: .005, shrine: .003, fossil: .004 }, hard: .1, bugs: 1, every: 9, kinds: { layer: 4, chewer: 1 }, drain: 1, dark: false, boss: null,
+      mod: { layTime: x => x * 1.25 }, on: { layer: reset } },
+
+    { id: 'gas', name: 'Gas seam', note: 'Air runs out faster, and gas leaks make it worse. Air pockets are everywhere.', pal: ['#7f9a1f', '#b4d136', '#53660f', '#1a2006'],
+      mines: .205, loot: { ore: .07, air: .055, spring: .006, shrine: .003 }, hard: 0, bugs: 1, every: 10, kinds: { layer: 3, bomber: 1, leech: 1 }, drain: 1.2, dark: false, boss: null,
+      mod: { drain: leak(1.6) },
+      on: { layer: reset, tick(G, dt) {
+        cool(G, dt);
+        event(G, dt, 26, 5, 'You smell gas', 'A leak starts in 5 seconds. Find an air pocket.', () => { G.s.v.leak = 7; G.say('Gas leak', 'Air burns much faster for 7 seconds. Air pockets stop the leak.'); });
+      }, loot(G, t) { if (t.was === 'air' && G.s.v.leak > 0) { G.s.v.leak = 0; G.pop(t.r, t.c, 'leak sealed', '#d9ff66'); } } } },
+
+    { id: 'crystal', name: 'Crystal vein', note: 'Lots of ore and more mines. Every fourth ore rings out a safe tile.', pal: ['#2f7fc4', '#63c1f5', '#1c4f85', '#08192c'],
+      mines: .235, loot: { ore: .13, gem: .016, air: .024, geode: .008, shrine: .003 }, hard: .05, bugs: 2, every: 10, kinds: { layer: 3, glutton: 2, armor: 1 }, drain: 1, dark: false, boss: null,
+      on: { layer: reset, loot(G, t) { if (t.was !== 'ore' && t.was !== 'gem') return; const v = G.s.v; v.rings = (v.rings || 0) + 1; if (v.rings % 4 === 0) { G.pop(t.r, t.c, 'ring', '#c8f1ff'); G.tip(); } } } },
+
+    { id: 'warren', name: 'Bug warren', note: 'The queen nests here. Every bug you swat pays 1 more ore.', pal: ['#a8457e', '#dd6fae', '#6e2850', '#260c1b'],
+      mines: .205, loot: { ore: .08, air: .032, egg: .012, crate: .004, mushroom: .006 }, hard: 0, bugs: 3, every: 6, kinds: { layer: 5, chewer: 2, leech: 1, armor: 1 }, drain: 1, dark: false, boss: 'queen',
+      mod: { swatOre: x => x + 1 }, on: { layer: reset } },
+
+    { id: 'black', name: 'Blackstone', note: 'Too dark to see far. Ore here pays 1 more.', pal: ['#4a4f6b', '#747ca6', '#2e3147', '#0a0b14'],
+      mines: .225, loot: { ore: .1, air: .042, gem: .008, crate: .005, shrine: .004 }, hard: .08, bugs: 2, every: 8, kinds: { layer: 3, moth: 3, armor: 1 }, drain: 1, dark: true, boss: null,
+      mod: { oreGain: x => x + 1 }, on: { layer: reset } },
+
+    { id: 'flood', name: 'Flooded caverns', note: 'Surges cost a little air but wash safe tiles open.', pal: ['#127f8c', '#2fc0c4', '#0a5160', '#041d25'],
+      mines: .215, loot: { ore: .08, air: .05, spring: .012, crate: .006, fossil: .004 }, hard: 0, bugs: 2, every: 9, kinds: { layer: 3, leech: 3 }, drain: 1.1, dark: false, boss: null,
+      on: { layer: reset, tick(G, dt) {
+        event(G, dt, 24, 5, 'Water is rising', 'A surge hits in 5 seconds. It takes 5 air and opens safe tiles.', () => { G.hurt(5, 'the flood took the last of your air'); if (G.s.air > 0) openSafe(G, 4); });
+      } } },
+
+    { id: 'ice', name: 'Deep ice', note: 'A quarter of the ice needs two digs. Any blast melts the ice around it.', pal: ['#6fa9d8', '#b5e2fb', '#44739c', '#10263a'],
+      mines: .22, loot: { ore: .09, air: .035, gem: .01, geode: .005, fossil: .008 }, hard: .25, bugs: 2, every: 11, kinds: { layer: 3, armor: 2, golden: 1 }, drain: 1, dark: false, boss: null,
+      mod: { layTime: x => x * 1.4 },
+      on: { layer: reset, blast(G, t) {
+        for (let r = t.r - 3; r <= t.r + 3; r++) for (let c = t.c - 3; c <= t.c + 3; c++) { const q = G.at(r, c); if (q && !q.open) q.hard = 0; }
+        G.pop(t.r, t.c, 'melt', '#e6f8ff');
+      } } },
+
+    { id: 'fungus', name: 'Fungus forest', note: 'Mushrooms do something good. Eating one also clears a spore cloud.', pal: ['#7b3fb0', '#b673ea', '#4d2375', '#190a28'],
+      mines: .215, loot: { ore: .075, air: .032, mushroom: .045, egg: .004, shrine: .004 }, hard: 0, bugs: 3, every: 8, kinds: { layer: 2, moth: 2, leech: 2, glutton: 1 }, drain: 1, dark: false, boss: null,
+      mod: { drain: leak(1.7) },
+      on: { layer: reset, tick(G, dt) {
+        cool(G, dt);
+        event(G, dt, 28, 5, 'The caps are swelling', 'Spores burst in 5 seconds. A mushroom clears them.', () => { G.s.v.leak = 8; G.say('Spore cloud', 'Air burns much faster for 8 seconds.'); });
+      }, loot(G, t) { if (t.was === 'mushroom' && G.s.v.leak > 0) { G.s.v.leak = 0; G.pop(t.r, t.c, 'spores cleared', '#e9c8ff'); } } } },
+
+    { id: 'fossil', name: 'Fossil beds', note: 'Three fossils earn a prize. Tremors shake safe tiles open.', pal: ['#b89a5e', '#ecd291', '#7d6538', '#2a210f'],
+      mines: .225, loot: { ore: .08, air: .034, fossil: .04, crate: .004, shrine: .003 }, hard: .15, bugs: 2, every: 9, kinds: { layer: 3, armor: 3, chewer: 1 }, drain: 1, dark: false, boss: 'shellback',
+      on: { layer: reset, tick(G, dt) {
+        event(G, dt, 25, 4, 'The ground rumbles', 'A tremor is close. It only opens safe tiles.', () => { const n = openSafe(G, 5); if (n) below(G, 'tremor', '#ffe9b0'); });
+      } } },
+
+    { id: 'magma', name: 'Magma shelf', note: 'Stand still for 4 seconds and the heat burns your air. Ore pays 1 more.', pal: ['#c43a12', '#ff7a2b', '#7d1f08', '#2a0903'],
+      mines: .225, loot: { ore: .1, air: .055, gem: .012, spring: .006, crate: .004 }, hard: .1, bugs: 2, every: 9, kinds: { layer: 2, bomber: 3, golden: 1 }, drain: 1.1, dark: false, boss: null,
+      mod: { oreGain: x => x + 1, drain: (d, n, G) => val(G, 'still') > 4 ? d * 1.6 : d },
+      on: { layer: reset, dig(G) { G.s.v.still = 0; }, flag(G) { G.s.v.still = Math.min(G.s.v.still || 0, 2); }, tick(G, dt) {
+        const v = G.s.v, was = v.still || 0; v.still = was + dt;
+        if (was <= 4 && v.still > 4) below(G, 'too hot, move', '#ffd0a0');
+      } } },
+
+    { id: 'works', name: 'Old workings', note: 'Miners left crates here, and old charges that blow safe holes in the rock.', pal: ['#8f6a3d', '#d39a4e', '#594026', '#1c140c'],
+      mines: .235, loot: { ore: .085, air: .036, crate: .024, shrine: .005, egg: .003 }, hard: .08, bugs: 3, every: 8, kinds: { layer: 3, glutton: 2, chewer: 2, golden: 1 }, drain: 1, dark: false, boss: null,
+      on: { layer: reset, tick(G, dt) {
+        event(G, dt, 30, 4, 'An old fuse is burning', 'A charge clears a patch in 4 seconds. It will not hurt you.', () => {
+          const a = front(G, t => !t.flag); if (!a.length) return;
+          const t = G.pick(a); G.emit('dynamite', { r: t.r, c: t.c });
+          for (const q of [t, ...G.near(t)]) if (!q.open) G.clear(q);
+          G.settle();
+        });
+      } } },
+
+    { id: 'echo', name: 'Echo caves', note: 'Dark. Every tenth dig, the echo points out a safe tile.', pal: ['#3f57b8', '#7591f2', '#27367a', '#0a0e26'],
+      mines: .235, loot: { ore: .1, air: .045, gem: .012, crate: .005, shrine: .005, spring: .005 }, hard: .05, bugs: 3, every: 8, kinds: { layer: 2, moth: 4, leech: 1 }, drain: 1, dark: true, boss: 'lanternmoth',
+      on: { layer: reset, dig(G, t) { const v = G.s.v; v.steps = (v.steps || 0) + 1; if (v.steps % 10 === 0) { G.pop(t.r, t.c, 'echo', '#cdd8ff'); G.tip(); } } } },
+
+    { id: 'geode', name: 'Geode cathedral', note: 'Gems and geodes everywhere. Mines hit harder, and geysers blow fresh air.', pal: ['#c22f8f', '#ff7fd0', '#7a1a68', '#260822'],
+      mines: .25, loot: { ore: .09, gem: .035, geode: .022, air: .038, shrine: .005, crate: .005 }, hard: .12, bugs: 3, every: 8, kinds: { layer: 3, armor: 2, golden: 2, bomber: 1 }, drain: 1.05, dark: false, boss: null,
+      mod: { blast: x => x * 1.25 },
+      on: { layer: reset, tick(G, dt) {
+        event(G, dt, 24, 4, 'Air is hissing below', 'A geyser is about to blow. It gives you air.', () => { G.breathe(12); below(G, '+12 air', '#c9f7ff'); });
+      } } },
+  ];
+
+  const rich = G => Math.floor(G.s.layer / 4);
+  const TILES = {
+    ore: { name: 'Ore', text: 'Money for the shop.', open(G, t) { G.gain(Math.max(1, Math.round(G.stat('oreGain'))) + rich(G), t.r, t.c); } },
+    air: { name: 'Air pocket', text: 'A breath of fresh air.', open(G, t) { const n = Math.round(G.stat('pocket')); G.breathe(n); G.emit('air', { r: t.r, c: t.c, n }); } },
+    gem: { name: 'Gem', text: 'Worth about five ore.', open(G, t) { G.gain(4 + Math.max(1, Math.round(G.stat('oreGain'))) + rich(G), t.r, t.c); } },
+    crate: { name: 'Crate', text: 'Holds a free piece of gear.', open(G, t) {
+      const id = G.rollGear();
+      if (id) { G.give(id); G.say('Crate opened', 'You found free gear. It is already working or on your belt.'); } else G.gain(8, t.r, t.c);
+    } },
+    fossil: { name: 'Fossil', text: 'Collect three for a prize.', open(G, t) {
+      const v = G.s.v; v.fossils = (v.fossils || 0) + 1;
+      if (v.fossils < 3) { G.pop(t.r, t.c, 'fossil ' + v.fossils + ' of 3', '#fff0c4'); return; }
+      v.fossils -= 3; G.gain(12, t.r, t.c);
+      const id = G.rollGear('rare') || G.rollGear(); if (id) G.give(id);
+      G.say('Skeleton complete', id ? 'Three fossils earned you 12 ore and free gear.' : 'Three fossils earned you 12 ore.');
+    } },
+    shrine: { name: 'Shrine', text: 'Offers strong gear with a catch, for free.', open(G, t) {
+      const id = G.rollGear('cursed');
+      if (!id) { G.gain(6, t.r, t.c); return; }
+      G.s.offers.push({ id, free: true, sold: false });
+      G.say('Shrine found', 'It offers cursed gear for free. Look in Gear if you want it.');
+    } },
+    geode: { name: 'Geode', text: 'Cracks open and clears every tile around it.', open(G, t) {
+      G.pop(t.r, t.c, 'crack', '#ffd3f2');
+      for (const q of G.near(t)) if (!q.open) G.clear(q);
+      G.settle();
+    } },
+    spring: { name: 'Air spring', text: 'Gives 2 air a second for 10 seconds.', open(G, t) { G.s.v.spring = (G.s.v.spring || 0) + 10; G.pop(t.r, t.c, 'air spring', '#c4f6ff'); } },
+    mushroom: { name: 'Mushroom', text: 'Does one good thing. You never know which.', open(G, t) {
+      const x = Math.floor(G.rnd() * 5);
+      if (x === 0) { G.breathe(18); G.pop(t.r, t.c, '+18 air', '#c4f6ff'); }
+      else if (x === 1) G.gain(4 + rich(G), t.r, t.c);
+      else if (x === 2) { G.s.quiet = Math.max(G.s.quiet || 0, 15); G.pop(t.r, t.c, 'no new bugs for 15s', '#e9c8ff'); }
+      else if (x === 3) { G.tip(); G.pop(t.r, t.c, 'safe tile marked', '#fff3a0'); }
+      else {
+        for (let r = t.r - 4; r <= t.r + 4; r++) for (let c = 0; c < 9; c++) { const q = G.at(r, c); if (q && !q.open) q.hard = 0; }
+        G.breathe(6); G.pop(t.r, t.c, '+6 air, rock softened', '#d8ffb8');
+      }
+    } },
+    egg: { name: 'Golden egg', text: 'Hatches a golden bug. Swat it for ore.', open(G, t) { G.spawn('golden', t.r); G.pop(t.r, t.c, 'it hatched', '#ffe27a'); } },
+  };
+  return { LAYERS, TILES };
+})();
+if (typeof module !== 'undefined') module.exports = LAYERDATA;
+</script>
+<script>
+// Gear, tools, cursed finds and set bonuses. No DOM. Scratch state lives in G.s.v.
+const GEARDATA = (() => {
+  const add = k => (v, n) => v + k * n;
+  const mul = k => (v, n) => v * Math.pow(k, n);
+  // The part of the shaft that belongs to the layer just entered, below its first two rows.
+  const fresh = (G, skip = 2) => { const g = G.s.g, l = g.layers[G.s.layer]; return g.t.filter(t => t.r >= l.start + skip && t.r < ((g.layers[G.s.layer + 1] || {}).start || g.h)); };
+  const some = (G, list, k) => { const a = list.slice(), o = []; while (a.length && o.length < k) o.push(a.splice(Math.floor(G.rnd() * a.length), 1)[0]); return o; };
+  const flagUp = (G, list) => { let k = 0; for (const t of list) if (t.mine && !t.open && !t.flag) { t.flag = true; k++; } return k; };
+  const usable = (G, t) => !!t && (t.open || G.reach(t));
+  // Counts up to a target, then returns true and starts again.
+  const every = (G, key, target) => { const v = G.s.v; v[key] = (v[key] || 0) + 1; if (v[key] < target) return false; v[key] = 0; return true; };
+  // Seconds since this was last called, or a big number the first time.
+  const gap = (G, key) => { const v = G.s.v, d = v[key] == null ? 999 : G.s.time - v[key]; v[key] = G.s.time; return d; };
+  // How many full steps of rows the tunnel has gone since the last call.
+  const rows = (G, key, step) => { const v = G.s.v, low = G.low(); if (v[key] == null) v[key] = low; const k = Math.max(0, Math.floor((low - v[key]) / step)); v[key] += k * step; return k; };
+  const blow = (G, area) => {
+    for (const b of G.s.bugs.slice()) if (area.some(q => q.r === b.r && q.c === b.c)) G.kill(b);
+    for (const q of area) if (!q.open) G.clear(q);
+    G.settle(); return true;
+  };
+  const G1 = (id, name, text, rarity, cost, max, tags, x) => ({ id, name, text, rarity, cost, max, tags, ...x });
+  const tool = (id, name, text, rarity, cost, uses, aim, tags, use) => ({ id, name, text, rarity, cost, max: 99, tags, tool: true, uses, aim, use });
+
+  const GEAR = [
+    // ---- the original kit
+    G1('tank', 'Bigger tank', 'Hold 20 more air, and fill it now.', 'common', 12, 4, ['air'], { mod: { cap: add(20) }, on: { got(G, id) { if (id === 'tank') G.breathe(999); } } }),
+    G1('filter', 'Air filter', 'Air runs out 10% slower.', 'common', 14, 4, ['air'], { mod: { drain: mul(.9) } }),
+    G1('suit', 'Padded suit', 'Mines knock out 30% less air.', 'common', 12, 2, ['blast'], { mod: { blast: mul(.7) } }),
+    G1('fuse', 'Fuse cutter', 'The first mine you hit in each new layer does nothing.', 'uncommon', 18, 1, ['blast'], { on: {
+      got(G, id) { if (id === 'fuse') G.s.v.fuse = 1; }, layer(G) { G.s.v.fuse = 1; },
+      blast(G) { if (!G.s.v.fuse) return false; G.s.v.fuse = 0; return true; } } }),
+    G1('nose', 'Ore nose', 'Every ore vein pays 1 more.', 'common', 14, 2, ['ore'], { mod: { oreGain: add(1) } }),
+    G1('lungs', 'Deep breaths', 'Air pockets give 5 more air.', 'common', 12, 3, ['air'], { mod: { pocket: add(5) } }),
+    G1('swatter', 'Bug jar', 'Every bug you kill gives 4 air.', 'common', 10, 2, ['bug', 'air'], { on: { kill(G, b, n) { G.breathe(4 * n); } } }),
+    G1('detector', 'Mine detector', 'Flags 3 mines for you in each new layer.', 'common', 14, 2, ['flag'], { on: { layer(G, i, n) { flagUp(G, fresh(G).filter(t => t.mine && !t.open && !t.flag).slice(0, 3 * n)); } } }),
+    G1('boots', 'Heavy boots', 'Bugs take twice as long to lay a mine.', 'common', 11, 1, ['bug'], { mod: { layTime: mul(2) } }),
+    G1('reserve', 'Reserve bottle', 'Run out of air once and wake up with 40.', 'rare', 22, 1, ['air'], { on: { dying(G) { if (!G.own('reserve')) return false; G.s.gear.reserve = 0; G.s.used = true; G.s.air = 40; return true; } } }),
+
+    // ---- common
+    G1('pail', 'Lunch pail', 'Each new layer gives 10 more air.', 'common', 9, 3, ['air'], { mod: { layerAir: (v, n, G) => G.own('candle') ? 0 : v + 10 * n } }),
+    G1('coupon', 'Company scrip', 'Everything for sale costs 10% less.', 'common', 10, 2, ['ore'], { mod: { price: mul(.9) } }),
+    G1('ribbon', 'Red ribbon', 'Each right flag pays 1 more ore when you finish a layer.', 'uncommon', 18, 1, ['flag', 'ore'], { mod: { flagPay: add(1) } }),
+    G1('pebble', 'Lucky pebble', 'Better gear turns up more often.', 'common', 8, 3, ['luck'], { mod: { luck: add(.1) } }),
+    G1('wick', 'Long wick', 'See loot 2 tiles farther in dark rock.', 'common', 7, 2, ['light'], { mod: { lamp: add(2) } }),
+    G1('kneepads', 'Knee pads', 'Every 6th dig gives 3 air.', 'common', 10, 2, ['speed', 'air'], { on: { dig(G, t, n) { if (every(G, 'knee', 6)) G.breathe(3 * n); } } }),
+    G1('three', 'Rule of three', 'Opening a 3 gives 1 air.', 'common', 9, 2, ['air', 'light'], { on: { open(G, t, n) { if (G.count(t) === 3) G.breathe(n); } } }),
+    G1('stomper', 'Steel toecaps', 'Your swats hit 1 harder.', 'common', 9, 2, ['bug'], { mod: { swatDamage: add(1) } }),
+    G1('bounty', 'Bug bounty', 'Every bug you kill drops 1 more ore.', 'common', 10, 3, ['bug', 'ore'], { mod: { swatOre: add(1) } }),
+    G1('scrap', 'Scrap sack', 'Every mine you hit leaves 4 ore behind.', 'common', 8, 2, ['blast', 'ore'], { on: { blast(G, t, n) { G.gain(4 * n, t.r, t.c); } } }),
+    G1('plumb', 'Plumb line', 'Every 10 rows deeper gives 8 air.', 'common', 11, 2, ['speed', 'air'], { on: { tick(G, dt, n) { const k = rows(G, 'plumb', 10); if (k) G.breathe(8 * k * n); } } }),
+    G1('chalk', 'Chalk stick', 'The canary marks a safe tile when you enter a layer.', 'common', 8, 1, ['light', 'luck'], { on: { layer(G) { G.tip(); } } }),
+    G1('stall', 'Wider stall', 'One more thing for sale each time.', 'common', 9, 2, ['luck'], { mod: { offers: add(1) } }),
+
+    // ---- uncommon
+    G1('four', 'Four leaf fossil', 'Opening a 4 gives 2 ore.', 'uncommon', 15, 2, ['luck', 'ore'], { on: { open(G, t, n) { if (G.count(t) === 4) G.gain(2 * n, t.r, t.c); } } }),
+    G1('chord', 'Taut wire', 'Opening a tile that touches 2 flagged mines gives 1 ore.', 'uncommon', 18, 1, ['flag', 'ore'], { on: { open(G, t) { if (G.near(t).filter(q => q.flag && q.mine).length >= 2) G.gain(1, t.r, t.c); } } }),
+    G1('anthill', 'Wasp banner', 'Every bug you kill flags 1 mine near your deepest row.', 'uncommon', 17, 2, ['bug', 'flag'], { on: { kill(G, b, n) { const low = G.low(); flagUp(G, some(G, G.s.g.t.filter(t => t.mine && !t.open && !t.flag && Math.abs(t.r - low) <= 5), n)); } } }),
+    G1('metronome', 'Quick hands', 'Dig within 1.5 seconds of your last dig to gain 1 air.', 'uncommon', 18, 1, ['speed', 'air'], { on: { dig(G, t, n) { if (gap(G, 'metro') <= 1.5) G.breathe(n); } } }),
+    G1('streak', 'Hot streak', 'Every 15 digs in a row without hitting a mine gives 5 ore.', 'uncommon', 17, 2, ['speed', 'ore'], { on: { dig(G, t, n) { if (!t.boom && every(G, 'streak', 15)) G.gain(5 * n, t.r, t.c); }, blast(G) { G.s.v.streak = 0; } } }),
+    G1('patience', 'Slow breather', 'Air runs out 35% slower once you go 4 seconds without digging.', 'uncommon', 19, 1, ['air', 'light'], { mod: { drain: (v, n, G) => G.s.time - (G.s.v.rest == null ? G.s.time : G.s.v.rest) > 4 ? v * .65 : v }, on: { dig(G) { G.s.v.rest = G.s.time; } } }),
+    G1('panic', 'Second lung', 'Below 30 air, it runs out 40% slower.', 'uncommon', 20, 1, ['air'], { mod: { drain: (v, n, G) => G.s.air < 30 ? v * .6 : v } }),
+    G1('plate', 'Ore plating', 'Mines take 1 less air per 4 ore you hold, up to 12 less.', 'uncommon', 19, 1, ['ore', 'blast'], { mod: { blast: (v, n, G) => Math.max(0, v - Math.min(12, Math.floor(G.s.ore / 4))) } }),
+    G1('crater', 'Crater maker', 'Hitting a mine safely clears the tiles around it.', 'uncommon', 20, 1, ['blast'], { on: { blast(G, t) { for (const q of G.near(t)) if (!q.open) G.clear(q); G.settle(); } } }),
+    G1('smoke', 'Powder smoke', 'Hitting a mine keeps new bugs away for 20 seconds.', 'uncommon', 14, 1, ['blast', 'bug'], { on: { blast(G) { G.s.quiet = Math.max(G.s.quiet, 20); } } }),
+    G1('bandolier', 'Tool loop', 'Using a tool gives 6 air.', 'uncommon', 15, 2, ['air', 'blast'], { on: { tool(G, id, n) { G.breathe(6 * n); } } }),
+    G1('receipt', 'Bartered breath', 'Buying anything gives 8 air.', 'uncommon', 16, 2, ['ore', 'air'], { on: { buy(G, id, n) { G.breathe(8 * n); } } }),
+    G1('interest', 'Paymaster', 'Each new layer pays 1 ore per 5 you hold, up to 10.', 'uncommon', 18, 1, ['ore'], { on: { layer(G) { const k = Math.min(10, Math.floor(G.s.ore / 5)); if (k) G.gain(k, G.s.miner.r, G.s.miner.c); } } }),
+    G1('surveyor', 'Clean survey', 'Finish a layer with 5 right flags and no wrong ones for 25 air.', 'uncommon', 16, 2, ['flag', 'air'], { on: { layer(G, i, n) { if (i && i.good >= 5 && !i.bad) G.breathe(25 * n); } } }),
+    G1('nectar', 'Oily rag', 'Ore veins also give 2 air.', 'uncommon', 17, 2, ['ore', 'air'], { on: { loot(G, t, n) { if (t.was === 'ore') G.breathe(2 * n); } } }),
+    G1('dust', 'Gold in the lungs', 'Air pockets also give 2 ore.', 'uncommon', 17, 2, ['air', 'ore'], { on: { loot(G, t, n) { if (t.was === 'air') G.gain(2 * n, t.r, t.c); } } }),
+    G1('brush', 'Fossil brush', 'Gems, geodes and fossils each give 5 extra ore.', 'uncommon', 16, 2, ['luck', 'ore'], { on: { loot(G, t, n) { if (['gem', 'geode', 'fossil'].includes(t.was)) G.gain(5 * n, t.r, t.c); } } }),
+    G1('eggtimer', 'Spoiled nest', 'When a bug lays a mine, there is a 1 in 2 chance it is flagged.', 'uncommon', 15, 1, ['bug', 'flag'], { on: { laid(G, t) { if (!G.s.v.rust && t.mine && !t.open && G.rnd() < .5) t.flag = true; } } }),
+    G1('repellent', 'Garlic string', 'New bugs turn up half as often.', 'uncommon', 15, 1, ['bug'], { mod: { bugEvery: mul(2) } }),
+    G1('zero', 'Echo whistle', 'Digging a tile with no mines around it gives 2 air.', 'uncommon', 16, 2, ['light', 'air'], { on: { dig(G, t, n) { if (G.count(t) === 0 && !t.boom) G.breathe(2 * n); } } }),
+    G1('birdcage', 'Brass birdcage', 'Every 20th dig, the canary marks a safe tile.', 'uncommon', 18, 1, ['light', 'luck'], { on: { dig(G) { if (every(G, 'cage', 20)) G.tip(); } } }),
+
+    // ---- rare
+    G1('five', 'High five', 'Opening a 5 or higher gives 8 ore.', 'rare', 24, 2, ['luck', 'ore'], { on: { open(G, t, n) { if (G.count(t) >= 5) G.gain(8 * n, t.r, t.c); } } }),
+    G1('furnace', 'Blast furnace', 'Every third mine you hit gives 40 air instead of hurting.', 'rare', 28, 1, ['blast', 'air'], { on: { blast(G) { if (!every(G, 'furnace', 3)) return false; G.breathe(40); return true; } } }),
+    G1('coil', 'Spring heels', 'Every 10 rows deeper stops your air running out for 4 seconds.', 'rare', 28, 1, ['speed', 'air'], { on: { tick(G) { const k = rows(G, 'coil', 10); if (k) G.s.v.freeze = (G.s.v.freeze || 0) + 4 * k; } } }),
+    G1('flagship', 'Signal corps', 'Flags every mine in the first 8 rows of each new layer.', 'rare', 32, 1, ['flag', 'light'], { on: { layer(G) { const top = G.s.g.layers[G.s.layer].start; flagUp(G, fresh(G, 0).filter(t => t.r < top + 8)); } } }),
+    G1('sapper', 'Sapper gloves', 'Every 12th dig also clears the tiles around it, mines and all.', 'rare', 30, 1, ['blast', 'speed'], { on: { dig(G, t) { if (!every(G, 'sapper', 12)) return; for (const q of G.near(t)) if (!q.open) G.clear(q); G.settle(); } } }),
+    G1('trophy', 'Trophy wall', 'Every 5 bugs you kill lets you hold 5 more air, up to 50.', 'rare', 26, 1, ['bug', 'air'], { mod: { cap: (v, n, G) => v + Math.min(50, 5 * Math.floor((G.s.v.trophy || 0) / 5)) }, on: { kill(G) { G.s.v.trophy = (G.s.v.trophy || 0) + 1; } } }),
+    G1('miser', 'Heavy pockets', 'Air runs out 1% slower per 2 ore you hold, up to 30%.', 'rare', 30, 1, ['ore', 'air'], { mod: { drain: (v, n, G) => v * (1 - Math.min(30, Math.floor(G.s.ore / 2)) / 100) } }),
+    G1('toolbelt', 'Tinker kit', 'Each new layer gives you a random tool.', 'rare', 28, 1, ['luck', 'blast'], { on: { layer(G) { G.give(G.pick(['dynamite', 'drill', 'canary', 'spray'])); } } }),
+    G1('honey', 'Honey trap', 'A golden bug turns up in every new layer.', 'rare', 24, 1, ['bug', 'luck'], { on: { layer(G) { G.spawn('golden'); } } }),
+    G1('magpie', 'Magpie', 'Every 10th dig also collects the nearest loot within 3 tiles.', 'rare', 26, 1, ['luck', 'light'], { on: { dig(G, t) { if (!every(G, 'magpie', 10)) return; const q = nearest(G, t, 3); if (q) { G.clear(q); G.settle(); } } } }),
+    G1('lastgasp', 'Last gasp', 'Below 20 air, ore veins also give 10 air.', 'rare', 23, 1, ['air', 'ore'], { on: { loot(G, t) { if (t.was === 'ore' && G.s.air < 20) G.breathe(10); } } }),
+
+    // ---- legendary
+    G1('heart', 'Heart of the mountain', 'Mines cost half the air, and each one you hit pays 10 ore.', 'legendary', 48, 1, ['blast', 'ore'], { mod: { blast: mul(.5) }, on: { blast(G, t) { G.gain(10, t.r, t.c); } } }),
+    G1('phoenix', 'Ember bird', 'Run out of air with 25 ore and it is spent to wake you with 60.', 'legendary', 50, 1, ['air', 'ore'], { on: { dying(G) { if (G.s.ore < 25) return false; G.s.ore -= 25; G.s.air = 60; return true; } } }),
+    G1('atlas', 'Map of below', 'Flags half the mines in every new layer.', 'legendary', 52, 1, ['flag', 'light'], { on: { layer(G) { const m = fresh(G, 0).filter(t => t.mine && !t.open); flagUp(G, some(G, m.filter(t => !t.flag), Math.ceil(m.length / 2) - m.filter(t => t.flag).length)); } } }),
+    G1('perpetual', 'Perpetual bellows', 'Every 8th dig stops your air running out for 2 seconds.', 'legendary', 50, 1, ['speed', 'air'], { on: { dig(G) { if (every(G, 'bellows', 8)) G.s.v.freeze = (G.s.v.freeze || 0) + 2; } } }),
+    G1('crown', 'Bug king crown', 'Swats hit 3 harder, and each kill gives 3 ore and 3 air.', 'legendary', 42, 1, ['bug', 'ore'], { mod: { swatDamage: add(3), swatOre: add(3) }, on: { kill(G) { G.breathe(3); } } }),
+
+    // ---- cursed, free from shrines
+    G1('glass', 'Glass helmet', 'Hold 60 more air, but mines knock out twice as much.', 'cursed', 0, 1, ['air'], { mod: { cap: add(60), blast: mul(2) } }),
+    G1('greed', 'Greedy idol', 'Ore veins pay 3 more, but air runs out 25% faster.', 'cursed', 0, 1, ['ore'], { mod: { oreGain: add(3), drain: mul(1.25) } }),
+    G1('leaky', 'Cracked mask', 'Air pockets give 15 more, but you hold 30 less air.', 'cursed', 0, 1, ['air'], { mod: { pocket: add(15), cap: (v, n) => Math.max(20, v - 30 * n) } }),
+    G1('hive', 'Hive heart', 'Bugs drop 4 more ore, but turn up twice as often.', 'cursed', 0, 1, ['bug'], { mod: { swatOre: add(4), bugEvery: mul(.5) } }),
+    G1('minefield', 'Rusty crown', 'Right flags pay 2 more ore, but new layers hold up to 8 more mines.', 'cursed', 0, 1, ['flag'], { mod: { flagPay: add(2) }, on: { layer(G) { G.s.v.rust = 1; for (const t of some(G, fresh(G, 3).filter(t => !t.open && !t.mine && !t.loot && !t.flag && !t.tip), 8)) G.setMine(t); G.s.v.rust = 0; } } }),
+    G1('deadman', 'Dead man\'s discount', 'Everything costs 40% less, but buying anything takes 8 air.', 'cursed', 0, 1, ['ore'], { mod: { price: mul(.6) }, on: { buy(G, id) { if (id !== 'deadman') G.hurt(8, 'a bad bargain took the last of your air'); } } }),
+    G1('candle', 'Black candle', 'Air runs out 30% slower, but new layers give no air.', 'cursed', 0, 1, ['light'], { mod: { drain: mul(.7), layerAir: () => 0 } }),
+    G1('shaker', 'Restless bones', 'Every dig gives 1 air, but air runs out 30% faster.', 'cursed', 0, 1, ['speed'], { mod: { drain: mul(1.3) }, on: { dig(G) { G.breathe(1); } } }),
+
+    // ---- tools
+    tool('dynamite', 'TNT x2', 'Clears a 3 by 3 patch, mines and all.', 'common', 10, 2, 'tile', ['blast'], (G, t) => {
+      if (!usable(G, t)) return false; G.emit('dynamite', { r: t.r, c: t.c }); return blow(G, [t, ...G.near(t)]); }),
+    tool('drill', 'Drill x2', 'Bores 4 tiles straight down, through anything.', 'common', 11, 2, 'tile', ['blast', 'speed'], (G, t) => {
+      if (!usable(G, t)) return false; const a = [0, 1, 2, 3].map(d => G.at(t.r + d, t.c)).filter(Boolean);
+      G.emit('drill', { r: t.r, c: t.c }); G.s.miner = { r: a[a.length - 1].r, c: t.c }; return blow(G, a); }),
+    tool('canary', 'Canary seed x3', 'The canary points out a safe tile when you ask.', 'common', 8, 3, null, ['light'], G => G.tip() !== false),
+    tool('spray', 'Bug spray', 'Clears every bug and keeps them away for 25 seconds.', 'common', 7, 1, null, ['bug'], G => { G.s.bugs = []; G.s.quiet = Math.max(G.s.quiet, 25); G.emit('spray', {}); return true; }),
+    tool('sonar', 'Sonar ping x2', 'Flags every mine in a 5 by 5 patch.', 'uncommon', 14, 2, 'tile', ['flag', 'light'], (G, t) => {
+      if (!usable(G, t)) return false; const a = [];
+      for (let r = t.r - 2; r <= t.r + 2; r++) for (let c = t.c - 2; c <= t.c + 2; c++) { const q = G.at(r, c); if (q) a.push(q); }
+      const k = flagUp(G, a); G.pop(t.r, t.c, k ? k + ' flagged' : 'No new mines', '#9fe0ff'); return true; }),
+    tool('grapple', 'Grapple x2', 'Collects the nearest loot within 4 tiles of where you aim.', 'uncommon', 13, 2, 'tile', ['luck', 'ore'], (G, t) => {
+      if (!usable(G, t)) return false; const q = nearest(G, t, 4); if (!q) return false; G.clear(q); G.settle(); return true; }),
+    tool('linecharge', 'Line charge', 'Clears a whole row from wall to wall, mines and all.', 'uncommon', 15, 1, 'tile', ['blast'], (G, t) => {
+      if (!usable(G, t)) return false; const a = []; for (let c = 0; c < 9; c++) { const q = G.at(t.r, c); if (q) a.push(q); } return blow(G, a); }),
+    tool('decoy', 'Wind-up beetle x2', 'Bugs drop their work and stop walking for 12 seconds.', 'common', 9, 2, null, ['bug'], G => {
+      if (!G.s.bugs.length) return false; for (const b of G.s.bugs) { b.lay = b.chew = b.fuse = null; b.wait = 12; } return true; }),
+    tool('hourglass', 'Stopped hourglass', 'Your air stops running out for 15 seconds.', 'rare', 22, 1, null, ['air', 'speed'], G => { G.s.v.freeze = (G.s.v.freeze || 0) + 15; return true; }),
+    tool('probe', 'Probe rod x3', 'Tests one tile. A mine gets flagged, a safe tile gets opened.', 'uncommon', 13, 3, 'tile', ['flag', 'light'], (G, t) => {
+      if (!t || t.open || !G.reach(t)) return false; if (t.mine) { if (t.flag) return false; t.flag = true; } else { G.clear(t); G.settle(); } return true; }),
+  ];
+
+  // Closest undug loot to a tile, measured in tiles with diagonals counting as one.
+  function nearest(G, t, max) {
+    let best = null, far = max + 1;
+    for (let r = t.r - max; r <= t.r + max; r++) for (let c = t.c - max; c <= t.c + max; c++) {
+      const q = G.at(r, c), d = Math.max(Math.abs(r - t.r), Math.abs(c - t.c));
+      if (q && !q.open && q.loot && d < far) { best = q; far = d; }
+    }
+    return best;
+  }
+
+  const S = (id, name, tag, text, x) => ({ id, name, tag, need: 3, text, ...x });
+  const SETS = [
+    S('set-air', 'Iron lungs', 'air', 'Hold 25 more air, and it runs out 10% slower.', { mod: { cap: v => v + 25, drain: v => v * .9 } }),
+    S('set-ore', 'Mother lode', 'ore', 'Ore veins pay 1 more and everything costs 10% less.', { mod: { oreGain: v => v + 1, price: v => v * .9 } }),
+    S('set-bug', 'Exterminator', 'bug', 'Swats hit 1 harder, and every kill gives 3 air.', { mod: { swatDamage: v => v + 1 }, on: { kill(G) { G.breathe(3); } } }),
+    S('set-blast', 'Demolition crew', 'blast', 'Mines knock out 25% less air and leave 3 ore.', { mod: { blast: v => v * .75 }, on: { blast(G, t) { G.gain(3, t.r, t.c); } } }),
+    S('set-flag', 'Survey team', 'flag', 'Each right flag also gives 1 air at the end of a layer.', { on: { layer(G, i) { if (i && i.good) G.breathe(i.good); } } }),
+    S('set-speed', 'Runaway cart', 'speed', 'Every 5th dig gives 3 air.', { on: { dig(G) { if (every(G, 'setspeed', 5)) G.breathe(3); } } }),
+  ];
+  return { GEAR, SETS };
+})();
+if (typeof module !== 'undefined') module.exports = GEARDATA;
+</script>
+<script>
+// Cave bugs. Each act(G, b, dt) owns the whole behaviour of its bug. No DOM, all state on b is JSON safe.
+const BUGDATA = (() => {
+  const W = 9, REACH = 6;
+  const dist = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.c - b.c));
+  const taken = (G, t, b) => G.s.bugs.some(o => o !== b && o.r === t.r && o.c === t.c);
+  // Every tile in the rows close to the bottom of the tunnel.
+  function zone(G, test) {
+    const low = G.low(), o = [];
+    for (let r = Math.max(0, low - REACH); r <= low + 1; r++) for (let c = 0; c < W; c++) { const t = G.at(r, c); if (t && test(t)) o.push(t); }
+    return o;
+  }
+  const nearest = (b, a) => a.reduce((m, t) => !m || dist(b, t) < dist(b, m) ? t : m, null);
+  function move(b, t) { b.pr = b.r; b.pc = b.c; b.r = t.r; b.c = t.c; }
+  function leave(G, b) { G.s.bugs = G.s.bugs.filter(q => q !== b); G.emit('gone', { r: b.r, c: b.c, kind: b.kind }); }
+  function blink(G, b, far) {
+    const o = zone(G, t => t.open && !taken(G, t, b) && dist(t, b) >= (far || 0) && dist(t, G.s.miner) > 1);
+    const a = o.length ? o : zone(G, t => t.open && !taken(G, t, b) && dist(t, b) > 0);
+    if (!a.length) return false;
+    const from = { r: b.r, c: b.c }; move(b, G.pick(a)); b.lay = b.chew = b.fuse = null;
+    G.emit('blink', { r: b.r, c: b.c, fr: from.r, fc: from.c, kind: b.kind }); return true;
+  }
+  // Runs first in every act. A bug left far behind digs its way back to the bottom.
+  function wake(G, b, dt) {
+    b.age = (b.age || 0) + dt;
+    if (b.r < G.low() - 7) { blink(G, b); b.wait = .6; }
+    if (!b.lay) b.wait = Math.max(0, b.wait - dt);
+  }
+  // speed is seconds per step. prefer is a tile to head for, or a function that scores a tile (lowest wins).
+  function walk(G, b, speed, prefer) {
+    if (b.wait > 0) return false;
+    b.wait = speed;
+    const low = G.low(), ok = G.near({ r: b.r, c: b.c }).filter(t => t.open && !taken(G, t, b));
+    let go = ok.filter(t => t.r >= low - REACH);
+    if (!go.length) go = ok.filter(t => t.r >= b.r);
+    if (!go.length) return false;
+    const down = go.filter(t => t.r > b.r);
+    if (b.r < low - 3 && down.length && typeof prefer !== 'function') go = down;
+    else if (prefer && G.rnd() > .15) {
+      const f = typeof prefer === 'function' ? prefer : t => dist(t, prefer) * 10 + Math.abs(t.r - prefer.r) + Math.abs(t.c - prefer.c);
+      const best = Math.min(...go.map(f)); go = go.filter(t => f(t) === best);
+    }
+    move(b, G.pick(go)); return true;
+  }
+  // Returns 'busy' while shaking a tile, 'laid' or 'miss' when that ends, '' when the bug is free to walk.
+  function layCycle(G, b, dt, rate, chance) {
+    if (b.lay) {
+      b.left -= dt; if (b.left > 0) return 'busy';
+      const t = G.at(b.lay.r, b.lay.c); b.lay = null; b.left = 0; b.wait = 2.5 * (rate || 1);
+      if (!t || t.open || t.flag || t.tip || t.mine || t.loot || !G.setMine(t)) return 'miss';
+      t.fresh = 4; b.laid = (b.laid || 0) + 1; G.emit('laid', { r: t.r, c: t.c }); return 'laid';
+    }
+    if (b.wait > 0) return '';
+    const sp = G.canLay(b) || [];
+    if (!sp.length || G.rnd() >= (chance || .45)) return '';
+    const t = G.pick(sp); b.lay = { r: t.r, c: t.c }; b.full = b.left = G.stat('layTime') * (rate || 1);
+    G.emit('laying', { r: t.r, c: t.c }); return 'busy';
+  }
+  function layer(G, b, dt, speed, rate) {
+    wake(G, b, dt);
+    const x = layCycle(G, b, dt, rate);
+    if (x === 'laid' && b.laid >= 3) return leave(G, b);
+    if (!x) walk(G, b, speed);
+  }
+  // Shared by the two bugs that eat a tile: head for food, then chew it with a visible countdown.
+  function feast(G, b, dt, secs, speed, food, bite) {
+    if (b.chew) {
+      const t = G.at(b.chew.r, b.chew.c);
+      if (!t || !food(t) || dist(t, b) > 1) { b.chew = null; b.wait = 1; return; }
+      b.chew.left -= dt; if (b.chew.left > 0) return;
+      b.chew = null; b.wait = 1.8; b.ate = (b.ate || 0) + 1; bite(t); G.s.stuck = 0; // the core looks again for a provable move
+      if (b.ate >= 3) leave(G, b);
+      return;
+    }
+    if (b.wait > 0) return;
+    const t = G.near({ r: b.r, c: b.c }).find(food);
+    if (t) { b.chew = { r: t.r, c: t.c, left: secs, full: secs }; G.emit('chewing', { r: t.r, c: t.c, kind: b.kind }); return; }
+    if (b.age > 26) return leave(G, b);
+    walk(G, b, speed, nearest(b, zone(G, q => food(q) && G.reach(q))));
+  }
+  const hurtNow = b => { const was = b.seen == null ? b.max || b.hp : b.seen; b.seen = b.hp; return b.hp < was; };
+
+  return {
+    layer: { name: 'Cave bug', note: 'Shakes a tile, then leaves a mine in it. Swat it or dig the tile first.', hp: 1, ore: 1, boss: false,
+      act(G, b, dt) { layer(G, b, dt, .55, 1); } },
+
+    chewer: { name: 'Flag chewer', note: 'Eats your flags. The mine under the flag stays.', hp: 1, ore: 2, boss: false,
+      act(G, b, dt) {
+        wake(G, b, dt);
+        feast(G, b, dt, 2, .5, t => t.flag && !t.open, t => { t.flag = false; G.emit('chewed', { r: t.r, c: t.c }); });
+      } },
+
+    leech: { name: 'Air leech', note: 'Follows you and drinks your air while it is beside you.', hp: 1, ore: 2, boss: false,
+      act(G, b, dt) {
+        wake(G, b, dt);
+        const m = G.s.miner, v = G.s.v; b.on = dist(b, m) <= 1;
+        if (b.on) {
+          // Paid in one second sips. Only one leech can drink in any second, and each one leaves when full.
+          b.sip = (b.sip || 0) + dt;
+          if (b.sip >= 1) {
+            b.sip -= 1;
+            if (v.leechAt == null || G.s.time - v.leechAt >= .95 || G.s.time < v.leechAt) {
+              v.leechAt = G.s.time; b.drunk = (b.drunk || 0) + 1.5; G.emit('sip', { r: b.r, c: b.c });
+              G.hurt(1.5, 'a leech drank the last of your air');
+            }
+          }
+          if ((b.drunk || 0) >= 15) leave(G, b);
+          return;
+        }
+        b.sip = 0;
+        if (b.age > 40) return leave(G, b);
+        walk(G, b, .7, m);
+      } },
+
+    glutton: { name: 'Glutton', note: 'Eats ore out of the wall. Swat it to get double back.', hp: 2, ore: 2, boss: false,
+      act(G, b, dt) {
+        wake(G, b, dt); if (b.ore == null) b.ore = 2;
+        if (hurtNow(b)) b.chew = null;
+        feast(G, b, dt, 3, .65, t => !t.open && t.loot === 'ore', t => {
+          t.loot = null; b.ore += 2 * Math.max(1, Math.round(G.stat('oreGain') || 1)); G.emit('ate', { r: t.r, c: t.c });
+        });
+      } },
+
+    armor: { name: 'Plated bug', note: 'Takes two swats and lays mines faster.', hp: 2, ore: 3, boss: false,
+      act(G, b, dt) { layer(G, b, dt, .6, .65); } },
+
+    moth: { name: 'Dust moth', note: 'Dims your lamp while it flies. It never lays mines.', hp: 1, ore: 2, boss: false,
+      act(G, b, dt) {
+        wake(G, b, dt); G.s.v.dim = 1;
+        if (b.age > 16) { leave(G, b); if (!G.s.bugs.some(o => o.kind === 'moth')) G.s.v.dim = 0; return; }
+        walk(G, b, .16 + G.rnd() * .22);
+      } },
+
+    bomber: { name: 'Bomber', note: 'Swells up and blasts one tile open. Stand back or swat it early.', hp: 1, ore: 4, boss: false,
+      act(G, b, dt) {
+        wake(G, b, dt);
+        const wall = () => G.near({ r: b.r, c: b.c }).filter(t => !t.open && !t.flag);
+        if (b.fuse) {
+          b.fuse.left -= dt; if (b.fuse.left > 0) return;
+          let t = G.at(b.fuse.r, b.fuse.c); if (!t || t.open || t.flag) t = G.pick(wall());
+          const close = dist(b, G.s.miner) <= 1;
+          G.s.bugs = G.s.bugs.filter(q => q !== b); G.emit('bomb', { r: b.r, c: b.c, tr: t ? t.r : b.r, tc: t ? t.c : b.c });
+          if (t) { G.clear(t); G.settle(); }
+          if (close) G.hurt(10, 'a bomber went off beside you');
+          return;
+        }
+        if (b.wait > 0) return;
+        const w = b.age > 4 ? wall() : [];
+        if (w.length) { const t = G.pick(w); b.fuse = { r: t.r, c: t.c, left: 3, full: 3 }; G.emit('fuse', { r: b.r, c: b.c }); return; }
+        if (b.age > 30) return leave(G, b);
+        walk(G, b, .5);
+      } },
+
+    golden: { name: 'Golden beetle', note: 'Runs from you and leaves after 9 seconds. Worth 12 ore.', hp: 1, ore: 12, boss: false,
+      act(G, b, dt) {
+        wake(G, b, dt); b.life = Math.max(0, 9 - b.age);
+        if (!b.life) return leave(G, b);
+        const m = G.s.miner; walk(G, b, .34, t => -(Math.abs(t.r - m.r) + Math.abs(t.c - m.c)));
+      } },
+
+    queen: { name: 'Bug queen', note: 'Lays mines and calls more bugs until you swat her five times.', hp: 5, ore: 25, boss: true,
+      act(G, b, dt) {
+        wake(G, b, dt);
+        b.brood = (b.brood == null ? 7 : b.brood) - dt;
+        if (b.brood <= 0) {
+          b.brood = 7;
+          if (!(G.s.quiet > 0) && G.s.bugs.filter(o => o !== b).length < 3) { G.emit('brood', { r: b.r, c: b.c }); G.spawn('layer'); }
+        }
+        if (!layCycle(G, b, dt, 1)) walk(G, b, .7);
+      } },
+
+    shellback: { name: 'Shellback', note: 'Its shell stops every swat. It opens up just after it lays.', hp: 6, ore: 30, boss: true,
+      act(G, b, dt) {
+        wake(G, b, dt);
+        if (b.open > 0) { b.open -= dt; b.shut = false; if (b.open <= 0) { b.open = 0; b.shut = true; b.idle = 0; b.wait = .5; G.emit('shell', { r: b.r, c: b.c, shut: true }); } return; }
+        b.shut = true;
+        const was = b.busy, x = layCycle(G, b, dt, .9, .6); b.busy = x === 'busy';
+        b.idle = b.busy ? 0 : (b.idle || 0) + dt;
+        // Also opens when you dig out the tile it was working on, or when it has had nowhere to lay for a while.
+        if (x === 'laid' || x === 'miss' || was && !b.busy || b.idle > 6) {
+          b.open = 2.5; b.idle = 0; b.busy = false; b.shut = false; G.emit('shell', { r: b.r, c: b.c, shut: false }); return;
+        }
+        if (!x) walk(G, b, .8);
+      } },
+
+    lanternmoth: { name: 'Lantern moth', note: 'Blinks away when hit and sheds smaller moths.', hp: 7, ore: 40, boss: true,
+      act(G, b, dt) {
+        wake(G, b, dt);
+        if (hurtNow(b)) {
+          blink(G, b, 3); b.wait = 1;
+          b.shed = b.shed || 0;
+          const due = [5, 3, 1].filter(n => b.hp <= n).length;
+          while (b.shed < due) { b.shed++; if (G.s.bugs.length < 5) G.spawn('moth'); }
+          return;
+        }
+        if (!layCycle(G, b, dt, 1.1, .3)) walk(G, b, .4);
+      } },
+  };
+})();
+if (typeof module !== 'undefined') module.exports = BUGDATA;
+</script>
+<script>
+// Optional side jobs, one per layer. `job` is {id, n, failed} plus small notes of its own (t, a, r, c), all plain JSON.
+// Flag jobs are only judged on leaving the layer, so progress never tells whether a flag is right.
+const JOBS = (() => {
+  const secs = (job, dt) => { job.t = (job.t || 0) + dt; return Math.floor(job.t); };
+  const once = (job, x) => { job.a = job.a || []; if (!job.a.includes(x)) job.a.push(x); job.n = job.a.length; };
+  // How many times something happened in the last `span` seconds; keeps the best count.
+  const burst = (G, job, span) => { const now = G.s.time; job.a = (job.a || []).filter(x => now - x <= span); job.a.push(now); job.n = Math.max(job.n, job.a.length); };
+  const safe = t => !t.boom && !t.beam;
+  const add = ok => (G, a, job) => { if (ok(a, G)) job.n++; };
+  const fail = (G, a, job) => { job.failed = true; };
+  const zero = (G, a, job) => { job.n = 0; };
+  const finish = (G, a, job) => { if (!job.failed) job.n = 1; };
+  const J = (id, text, goal, min, reward, on, can) => ({ id, text, goal, min, reward, on, ...(can ? { can } : {}) });
+  // can(G), where present, says whether this kind of layer has what the job needs.
+  const bugs = G => G.def().bugs > 0, hard = G => G.def().hard >= .08;
+  return [
+    J('ore5', 'Dig up 5 ore tiles', 5, 0, { ore: 6 }, { loot: add(t => t.was === 'ore') }),
+    J('air2', 'Open 2 air pockets', 2, 0, { ore: 6 }, { loot: add(t => t.was === 'air') }),
+    J('four', 'Open a safe tile showing 4 or more', 1, 0, { ore: 6 }, { open: add((t, G) => safe(t) && G.count(t) >= 4) }),
+    J('five', 'Open a safe tile showing 5 or more', 1, 3, { ore: 14 }, { open: add((t, G) => safe(t) && G.count(t) >= 5) }),
+    J('threes', 'Dig 8 safe tiles showing 3 or more', 8, 1, { ore: 10 }, { dig: add((t, G) => safe(t) && G.count(t) >= 3) }),
+    J('streak15', 'Dig 15 tiles in a row without hitting a mine', 15, 0, { air: 20 }, { dig: add(safe), blast: zero }),
+    J('streak30', 'Dig 30 tiles in a row without hitting a mine', 30, 2, { gear: 'uncommon' }, { dig: add(safe), blast: zero }),
+    J('fast', 'Dig 10 safe tiles within 10 seconds', 10, 0, { air: 20 }, { dig(G, t, job) { if (safe(t)) burst(G, job, 10); } }),
+    J('rush', 'Get 8 rows into the layer within 20 seconds', 8, 0, { air: 25 }, {
+      tick(G, dt, job) { if (secs(job, dt) >= 20) job.failed = true; },
+      open(G, t, job) { if (!job.failed) job.n = Math.max(job.n, t.r - G.s.g.layers[G.s.layer].start); } }),
+    J('sprint', 'Finish the layer within 75 seconds', 1, 1, { gear: 'uncommon' }, { tick(G, dt, job) { if (secs(job, dt) >= 75) job.failed = true; }, layer: finish }),
+    J('columns', 'Dig a safe tile in all 9 columns', 9, 0, { ore: 7 }, { dig(G, t, job) { if (safe(t)) once(job, t.c); } }),
+    J('walls', 'Dig 8 safe tiles along the side walls', 8, 0, { ore: 7 }, { dig: add((t, G) => safe(t) && (t.c === 0 || t.c === G.s.W - 1)) }),
+    J('plumb', 'Dig 4 safe tiles in a row straight down', 4, 1, { ore: 9 }, { dig(G, t, job) {
+      job.n = !safe(t) ? 0 : job.n && t.c === job.c && t.r === job.r + 1 ? job.n + 1 : 1; job.r = t.r; job.c = t.c; } }),
+    J('hard3', 'Break 3 hard tiles', 3, 1, { ore: 9 }, { open: add(t => t.cracked && !t.boom) }, hard),
+    J('flags8', 'Leave the layer with 8 flags on real mines', 8, 0, { ore: 10 }, { layer(G, a, job) { job.n = a.good; } }),
+    J('flagsall', 'Leave with 6 or more flags and none wrong', 1, 1, { air: 25 }, { layer(G, a, job) { if (a.good >= 6 && !a.bad) job.n = 1; } }),
+    J('noflags', 'Finish the layer without placing a flag', 1, 2, { gear: 'uncommon' }, { flag(G, t, job) { if (t.flag) job.failed = true; }, layer: finish }),
+    J('clean', 'Finish the layer without hitting a mine', 1, 2, { gear: 'rare' }, { blast: fail, layer: finish }),
+    J('kill3', 'Kill 3 bugs', 3, 1, { ore: 8 }, { kill: add(() => true) }, bugs),
+    J('double', 'Kill 2 bugs within 10 seconds', 2, 2, { ore: 12 }, { kill(G, b, job) { burst(G, job, 10); } }, bugs),
+    J('pacifist', 'Finish the layer without killing a bug', 1, 1, { air: 30 }, { kill: fail, layer: finish }, bugs),
+    J('nolay', 'Go 25 seconds without a new mine being laid', 25, 1, { ore: 9 }, { tick(G, dt, job) { job.n = secs(job, dt); }, laid(G, t, job) { job.t = 0; job.n = 0; } }, bugs),
+    J('tools2', 'Use 2 tools', 2, 0, { ore: 8 }, { tool: add(() => true) }),
+    J('kinds2', 'Use 2 different kinds of tool', 2, 1, { ore: 11 }, { tool(G, id, job) { once(job, id); } }),
+    J('notools', 'Finish the layer without using a tool', 1, 1, { ore: 10 }, { tool: fail, layer: finish }),
+    J('breath', 'Stay above 50 air for 40 seconds in a row', 40, 1, { ore: 10 }, { tick(G, dt, job) { if (G.s.air <= 50) job.t = 0; else job.t = (job.t || 0) + dt; job.n = Math.floor(job.t); } }),
+  ];
+})();
+if (typeof module !== 'undefined') module.exports = JOBS;
+</script>
+<script>
+// Progress between runs: miners, permanent upgrades, goals. Saved in localStorage.
+const META = (() => {
+  const KEY = 'deepdig-meta', VERSION = 1;
+  const HATS = '#f2b632';
+
+  // ---- playable miners. unlock(d) returns [current, target]
+  const MINERS = [
+    {id:'digger', name:'The Digger', text:'A steady all-rounder. Starts with 1 extra dynamite and gets 5 more air at every new layer.',
+      look:{hat:HATS, shirt:'#3a78c2', beard:'#8a5a34'}, need:'Always ready', unlock:() => [1, 1],
+      tools:{dynamite:1}, gear:{}, mod:{layerAir:v => v + 5}, on:{}},
+    {id:'surveyor', name:'The Surveyor', text:'Right flags pay 2 more ore, and you start with 2 extra canaries. Air pockets give 3 less air.',
+      look:{hat:'#f4f0e6', shirt:'#2f9e7d', beard:'#c9c2b4'}, need:'Place 60 right flags in total', unlock:d => [d.flags, 60],
+      tools:{canary:2}, gear:{}, mod:{flagPay:v => v + 2, pocket:v => v - 3}, on:{}},
+    {id:'diver', name:'The Diver', text:'Starts with a bigger tank and 25 more room for air. Breathes 12% faster.',
+      look:{hat:'#38b6d8', shirt:'#e8743b', beard:'#40302a'}, need:'Reach 60 m', unlock:d => [d.best, 60],
+      tools:{}, gear:{tank:1}, mod:{cap:v => v + 25, drain:v => v * 1.12}, on:{}},
+    {id:'swatter', name:'The Exterminator', text:'Swats hit 1 harder and every bug killed gives 2 air. Bugs turn up more often.',
+      look:{hat:'#7bc043', shirt:'#6b4a2f', beard:'#d9812e'}, need:'Swat 25 bugs in total', unlock:d => [d.swats, 25],
+      tools:{spray:1}, gear:{}, mod:{swatDamage:v => v + 1, bugEvery:v => v * .75}, on:{kill:G => G.breathe(2)}},
+    {id:'blaster', name:'The Blaster', text:'Starts with 3 extra dynamite, and mines hurt 25% less. Has 15 less room for air.',
+      look:{hat:'#e0483e', shirt:'#4b4350', beard:'#1f1a1c'}, need:'Hit 40 mines in total', unlock:d => [d.hits, 40],
+      tools:{dynamite:3}, gear:{}, mod:{blast:v => v * .75, cap:v => v - 15}, on:{}},
+    {id:'prospector', name:'The Prospector', text:'Every ore tile gives 1 more ore. Mines hurt 30% more, and new layers give 6 less air.',
+      look:{hat:'#a8763e', shirt:'#c23f52', beard:'#f1e6d2'}, need:'Collect 600 ore in total', unlock:d => [d.ore, 600],
+      tools:{}, gear:{}, mod:{oreGain:v => v + 1, blast:v => v * 1.3, layerAir:v => v - 6}, on:{}},
+    {id:'night', name:'The Night Miner', text:'Sees much further in the dark and finds rarer gear. Starts with 2 drills, but gear costs 15% more.',
+      look:{hat:'#5b4bb5', shirt:'#2b2f52', beard:'#8f88b8'}, need:'Reach 150 m', unlock:d => [d.best, 150],
+      tools:{drill:2}, gear:{}, mod:{lamp:v => v + 3, luck:v => v + .15, price:v => v * 1.15}, on:{}}
+  ];
+
+  // ---- permanent upgrades. n is the level owned
+  const PERKS = [
+    {id:'lungs', name:'Deep breaths', text:'4 more room for air per level.', costs:[8, 16, 30, 50, 80], mod:{cap:(v, n) => v + 4 * n}},
+    {id:'purse', name:'Pocket money', text:'Start each dig with 3 ore per level.', costs:[6, 14, 26, 45], start:{ore:3}},
+    {id:'padding', name:'Padded vest', text:'Mines hurt 4% less per level.', costs:[10, 20, 38, 60, 90], mod:{blast:(v, n) => v * (1 - .04 * n)}},
+    {id:'calm', name:'Steady breathing', text:'Use air 2% slower per level.', costs:[14, 28, 50, 85], mod:{drain:(v, n) => v * (1 - .02 * n)}},
+    {id:'pockets', name:'Good nose for air', text:'Air pockets give 1 more air per level.', costs:[10, 20, 36, 60], mod:{pocket:(v, n) => v + n}},
+    {id:'haggle', name:'Friendly prices', text:'Gear costs 3% less per level.', costs:[12, 24, 44, 70], mod:{price:(v, n) => v * (1 - .03 * n)}},
+    {id:'welcome', name:'Fresh air', text:'2 more air at every new layer, per level.', costs:[10, 22, 40, 65], mod:{layerAir:(v, n) => v + 2 * n}},
+    {id:'luck', name:'Lucky charm', text:'Slightly better odds of rare gear per level.', costs:[18, 36, 65], mod:{luck:(v, n) => v + .04 * n}},
+    {id:'slowbugs', name:'Loud boots', text:'Bugs take 6% longer to lay a mine per level.', costs:[12, 26, 48], mod:{layTime:(v, n) => v * (1 + .06 * n)}},
+    {id:'crate', name:'Packed lunchbox', text:'Start each dig with 1 more canary per level.', costs:[20, 45, 90], start:{tools:{canary:1}}}
+  ];
+
+  // ---- goals. prog(d) gives [current, target] for the progress bar
+  const life = (id, name, text, key, n, amber) => ({id, name, text, amber, prog:d => [d[key], n], test:d => d[key] >= n});
+  const once = (id, name, text, amber, f) => ({id, name, text, amber, test:(d, s) => !!s && f(s, d)});
+  const GOALS = [
+    life('first', 'First shift', 'Finish a dig.', 'digs', 1, 5),
+    life('d30', 'Below the roots', 'Reach 30 m.', 'best', 30, 5),
+    life('d75', 'Long way down', 'Reach 75 m.', 'best', 75, 10),
+    life('d150', 'No daylight', 'Reach 150 m.', 'best', 150, 20),
+    life('d300', 'Bottomless', 'Reach 300 m.', 'best', 300, 40),
+    life('digs10', 'Regular', 'Finish 10 digs.', 'digs', 10, 10),
+    life('digs50', 'Lifer', 'Finish 50 digs.', 'digs', 50, 30),
+    life('far', 'Marathon', 'Dig 1000 m in total.', 'metres', 1000, 25),
+    life('bugs10', 'Shoo', 'Swat 10 bugs in total.', 'swats', 10, 5),
+    life('bugs100', 'Bug problem solved', 'Swat 100 bugs in total.', 'swats', 100, 25),
+    life('flags50', 'Careful hands', 'Place 50 right flags in total.', 'flags', 50, 8),
+    life('flags300', 'Flag factory', 'Place 300 right flags in total.', 'flags', 300, 30),
+    life('ore250', 'Shiny', 'Collect 250 ore in total.', 'ore', 250, 8),
+    life('ore2000', 'Rich seam', 'Collect 2000 ore in total.', 'ore', 2000, 35),
+    life('boss1', 'Queen down', 'Beat a boss.', 'bosses', 1, 15),
+    life('boss10', 'Royal pest', 'Beat 10 bosses in total.', 'bosses', 10, 50),
+    life('relics', 'Collector', 'Find 20 relics in total.', 'relics', 20, 20),
+    life('daily', 'Clocked in', 'Finish a daily dig.', 'dailies', 1, 10),
+    once('clean', 'Not a scratch', 'Reach 40 m in one dig without hitting a mine.', 20, s => num(s.depth) >= 40 && !num(s.hits)),
+    {id:'crew', name:'Whole crew', text:'Finish a dig with every miner.', amber:40,
+      prog:d => [MINERS.filter(m => d.used[m.id]).length, MINERS.length], test:d => MINERS.every(m => d.used[m.id])}
+  ];
+
+  // ---- saving
+  const num = v => Array.isArray(v) ? v.length : Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0;
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const NUMS = ['amber', 'digs', 'best', 'bestLayer', 'metres', 'swats', 'hits', 'ore', 'bosses', 'flags', 'relics', 'time', 'dailies'];
+  const run = x => ({depth:num(x.depth), layer:num(x.layer), miner:String(x.miner || 'digger'), time:num(x.time), ore:num(x.ore), daily:!!x.daily, at:num(x.at)});
+  const list = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object').slice(0, 10).map(run);
+  const flags = (v, items) => { const o = {}; v = obj(v); for (const i of items) if (v[i.id]) o[i.id] = true; return o; };
+  function clean(raw) {
+    raw = obj(raw);
+    const d = {v:VERSION};
+    for (const k of NUMS) d[k] = num(raw[k]);
+    d.perks = {};
+    for (const p of PERKS) { const n = Math.min(num(obj(raw.perks)[p.id]), p.costs.length); if (n) d.perks[p.id] = n; }
+    d.goals = flags(raw.goals, GOALS);
+    d.miners = flags(raw.miners, MINERS);
+    d.used = flags(raw.used, MINERS);
+    d.miners[MINERS[0].id] = true;
+    d.miner = d.miners[raw.miner] ? raw.miner : MINERS[0].id;
+    d.runs = list(raw.runs);
+    d.top = list(raw.top).slice(0, 5);
+    return d;
+  }
+  function load() { try { return clean(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return clean({}); } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  const data = load();
+
+  const minerOf = id => MINERS.find(m => m.id === id) || MINERS[0];
+  const level = id => data.perks[id] || 0;
+
+  function setup() {
+    const miner = minerOf(data.miner), perks = [], startTools = {};
+    let startOre = 0;
+    for (const p of PERKS) {
+      const n = level(p.id);
+      if (!n) continue;
+      perks.push({id:p.id, n});
+      if (p.start) {
+        startOre += (p.start.ore || 0) * n;
+        for (const k in p.start.tools || {}) startTools[k] = (startTools[k] || 0) + p.start.tools[k] * n;
+      }
+    }
+    return {minerId:miner.id, miner, perks, startOre, startTools}; // the miner's own tools and gear are on miner
+  }
+
+  function end(s) {
+    const out = {amber:0, goals:[], miners:[]};
+    if (!s || typeof s !== 'object') return out;
+    if (s.v && s.v.metaDone) return out; // never pay twice for one run
+    if (s.v) s.v.metaDone = true;
+    const depth = num(s.depth), bosses = num(s.bosses);
+    out.amber = Math.floor(depth / 8) + bosses * 5;
+    data.digs++;
+    data.metres += depth;
+    data.best = Math.max(data.best, depth);
+    data.bestLayer = Math.max(data.bestLayer, num(s.layer));
+    data.swats += num(s.swats);
+    data.hits += num(s.hits);
+    data.ore += num(s.oreAll);
+    data.bosses += bosses;
+    data.flags += num(s.flagsRight);
+    data.relics += num(s.relicsFound);
+    data.time += num(s.time);
+    if (s.daily) data.dailies++;
+    const id = minerOf(s.minerId || data.miner).id;
+    data.used[id] = true;
+    const r = run({depth, layer:s.layer, miner:id, time:s.time, ore:s.oreAll, daily:s.daily, at:Date.now()});
+    data.runs = [r, ...data.runs].slice(0, 10);
+    data.top = [...data.top, r].sort((a, b) => b.depth - a.depth).slice(0, 5);
+    for (const g of GOALS) {
+      if (data.goals[g.id]) continue;
+      let ok = false;
+      try { ok = g.test(data, s); } catch (e) {}
+      if (ok) { data.goals[g.id] = true; out.goals.push(g.name); out.amber += g.amber; }
+    }
+    for (const m of MINERS) {
+      const [a, b] = m.unlock(data);
+      if (!data.miners[m.id] && a >= b) { data.miners[m.id] = true; out.miners.push(m.name); }
+    }
+    data.amber += out.amber;
+    save();
+    return out;
+  }
+
+  function buy(id) {
+    const p = PERKS.find(x => x.id === id), cost = p && p.costs[level(id)];
+    if (!cost || data.amber < cost) return false;
+    data.amber -= cost;
+    data.perks[id] = level(id) + 1;
+    save();
+    return true;
+  }
+  function choose(id) {
+    if (!data.miners[id]) return false;
+    data.miner = id;
+    save();
+    return true;
+  }
+
+  // ---- panel
+  const css = `
+.sheet>div.meta{align-self:start;text-align:left}
+.meta-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meta-head h2{margin:0}
+.meta-amber{font:400 20px/1 'Bowlby One',Figtree,sans-serif;color:#ffc04d;white-space:nowrap}
+.meta-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.meta-tabs button{padding:8px 4px;font-size:15px}
+.meta-tabs button[aria-selected=true]{background:var(--ore);color:#0c2a25}
+.meta-list{display:grid;gap:8px;margin:0 0 16px}
+.meta-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;text-align:left;padding:10px 14px;border-radius:10px;background:#3a2331}
+button.meta-item{background:#4a2d3f}
+.meta-item.face{grid-template-columns:48px minmax(0,1fr)}
+.meta-item svg{width:48px;height:48px;display:block}
+.meta-item strong{display:block;font-weight:800;font-size:16px;line-height:1.25}
+.meta-item span{display:block;font-weight:500;font-size:14px;line-height:1.35;color:#e6d3c6}
+.meta-item em{font:400 17px/1 'Bowlby One',Figtree,sans-serif;color:#ffc04d;text-align:right}
+.meta-item .meta-note{color:var(--ore);font-weight:700}
+.meta-item[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--ore)}
+.meta button.meta-item:disabled{color:#d8c3b8}
+.meta button.meta-item:disabled em{color:#bfa58a!important}
+.meta-locked svg{filter:brightness(.35)}
+.meta-bar{height:8px;border-radius:4px;background:#160b14;overflow:hidden;margin-top:6px}
+.meta-bar i{display:block;height:100%;border-radius:4px;background:var(--ore)}
+.meta-done{background:#17463d}
+.meta h3{font:400 19px/1.2 'Bowlby One',Figtree,sans-serif;margin:18px 0 8px}
+.meta-foot{position:sticky;bottom:-16px;margin-bottom:-18px;padding:8px 0 24px;background:var(--dark)}
+.meta-foot .go{width:100%}
+`;
+  function mk(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function face(look) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = (d, fill) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', fill); svg.append(e); };
+    p('M6 48c0-9 7-13 18-13s18 4 18 13z', look.shirt);
+    p('M13 17h22v13a11 11 0 0 1-22 0z', '#f0b48c');
+    p('M12 26c5 3 8 0 12 0s7 3 12 0c1 10-4 17-12 17s-13-7-12-17z', look.beard);
+    p('M18 21h3v4h-3zM27 21h3v4h-3z', '#21141f');
+    p('M8 19c0-10 6-16 16-16s16 6 16 16z', look.hat);
+    p('M20 8h8v8h-8z', '#fff6cf');
+    return svg;
+  }
+  const bar = (a, b) => { const o = mk('div', 'meta-bar'), i = mk('i'); i.style.width = Math.min(100, 100 * a / b) + '%'; o.append(i); return o; };
+
+  function open(el, tab, onClose) {
+    if (typeof document === 'undefined' || !el) return;
+    const TABS = [['miners', 'Miners'], ['workshop', 'Workshop'], ['goals', 'Goals']];
+    let cur = TABS.some(t => t[0] === tab) ? tab : 'miners';
+    const before = document.activeElement;
+    const box = mk('div', 'meta'), head = mk('div', 'meta-head'), title = mk('h2'), amber = mk('div', 'meta-amber');
+    const tabs = mk('div', 'meta-tabs'), body = mk('div'), foot = mk('div', 'meta-foot'), shut = mk('button', 'go', 'Close');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    title.id = 'meta-title';
+    box.setAttribute('aria-labelledby', title.id);
+    tabs.setAttribute('role', 'tablist');
+    body.id = 'meta-body';
+    body.setAttribute('role', 'tabpanel');
+    head.append(title, amber);
+    foot.append(shut);
+    box.append(head, tabs, body, foot);
+    const tabBtns = TABS.map(([id, name]) => {
+      const b = mk('button', '', name);
+      b.id = 'meta-tab-' + id;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', body.id);
+      b.onclick = () => { cur = id; draw(); el.scrollTop = 0; };
+      tabs.append(b);
+      return b;
+    });
+
+    function drawMiners() {
+      const l = mk('div', 'meta-list');
+      l.setAttribute('role', 'radiogroup');
+      l.setAttribute('aria-label', 'Choose a miner');
+      for (const m of MINERS) {
+        const have = !!data.miners[m.id], on = data.miner === m.id;
+        const b = mk('button', 'meta-item face' + (have ? '' : ' meta-locked')), t = mk('div');
+        b.dataset.k = m.id;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', on);
+        b.disabled = !have;
+        t.append(mk('strong', '', m.name), mk('span', '', m.text));
+        if (on) t.append(mk('span', 'meta-note', 'Digging next'));
+        if (!have) {
+          const [a, n] = m.unlock(data);
+          t.append(mk('span', 'meta-note', 'Locked. ' + m.need + ' (' + Math.min(a, n) + ' of ' + n + ')'), bar(a, n));
+        }
+        b.append(face(m.look), t);
+        b.onclick = () => { choose(m.id); draw(m.id); };
+        l.append(b);
+      }
+      body.append(l);
+    }
+    function drawShop() {
+      body.append(mk('p', '', 'Spend amber on upgrades you keep forever. You earn amber by digging deep, beating bosses and reaching goals.'));
+      const l = mk('div', 'meta-list');
+      for (const p of PERKS) {
+        const n = level(p.id), cost = p.costs[n], b = mk('button', 'meta-item'), t = mk('div');
+        b.dataset.k = p.id;
+        b.disabled = !cost || data.amber < cost;
+        t.append(mk('strong', '', p.name), mk('span', '', p.text), mk('span', 'meta-note', 'Level ' + n + ' of ' + p.costs.length));
+        b.append(t, mk('em', '', cost ? cost + ' amber' : 'Full'));
+        b.onclick = () => { if (buy(p.id)) draw(p.id); };
+        l.append(b);
+      }
+      body.append(l);
+    }
+    function drawRuns(name, runs) {
+      body.append(mk('h3', '', name));
+      const l = mk('div', 'meta-list');
+      for (const r of runs) {
+        const o = mk('div', 'meta-item'), t = mk('div');
+        const time = Math.floor(r.time / 60) + ':' + String(r.time % 60).padStart(2, '0');
+        t.append(mk('strong', '', minerOf(r.miner).name + (r.daily ? ', daily dig' : '')), mk('span', '', r.ore + ' ore, time ' + time));
+        o.append(t, mk('em', '', r.depth + ' m'));
+        l.append(o);
+      }
+      if (!runs.length) l.append(mk('p', '', 'No digs yet.'));
+      body.append(l);
+    }
+    function drawGoals() {
+      body.append(mk('p', '', Object.keys(data.goals).length + ' of ' + GOALS.length + ' goals done.'));
+      const l = mk('div', 'meta-list');
+      for (const g of GOALS) {
+        const done = !!data.goals[g.id], o = mk('div', 'meta-item' + (done ? ' meta-done' : '')), t = mk('div');
+        t.append(mk('strong', '', g.name), mk('span', '', g.text));
+        if (!done && g.prog) { const [a, n] = g.prog(data); t.append(mk('span', 'meta-note', Math.min(a, n) + ' of ' + n), bar(a, n)); }
+        o.append(t, mk('em', '', done ? 'Done' : g.amber + ' amber'));
+        l.append(o);
+      }
+      body.append(l);
+      drawRuns('Best digs', data.top);
+      drawRuns('Last 10 digs', data.runs);
+    }
+    function draw(focus) {
+      const i = TABS.findIndex(t => t[0] === cur);
+      title.textContent = TABS[i][1];
+      amber.textContent = data.amber + ' amber';
+      tabBtns.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1; });
+      body.setAttribute('aria-labelledby', tabBtns[i].id);
+      body.textContent = '';
+      (cur === 'miners' ? drawMiners : cur === 'workshop' ? drawShop : drawGoals)();
+      if (focus) {
+        const b = [...body.querySelectorAll('button')].find(x => x.dataset.k === focus);
+        (b && !b.disabled ? b : tabBtns[i]).focus({preventScroll:true});
+      }
+    }
+    function close() {
+      el.removeEventListener('keydown', keys);
+      el.hidden = true;
+      el.textContent = '';
+      if (before && before.isConnected && before.focus) before.focus({preventScroll:true});
+      if (onClose) onClose();
+    }
+    function keys(e) {
+      e.stopPropagation(); // keep the game's own keys quiet
+      const i = tabBtns.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (i >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault();
+        const b = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+        b.click();
+        b.focus({preventScroll:true});
+      } else if (e.key === 'Tab') {
+        const f = [...box.querySelectorAll('button')].filter(b => !b.disabled && b.tabIndex >= 0), a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    }
+    if (el._metaKeys) el.removeEventListener('keydown', el._metaKeys);
+    el._metaKeys = keys;
+    el.addEventListener('keydown', keys);
+    shut.onclick = close;
+    el.textContent = '';
+    el.append(box);
+    el.hidden = false;
+    draw();
+    el.scrollTop = 0;
+    tabBtns.find(b => b.tabIndex === 0).focus({preventScroll:true});
+  }
+
+  return {MINERS, PERKS, GOALS, data, setup, end, buy, choose, css, open};
+})();
+if (typeof module !== 'undefined') module.exports = META;
+</script>
+<script>
+// Drawing only. Every canvas function takes the 2d context first and leaves it as it found it.
+const ART = (() => {
+  const TAU = Math.PI * 2, INK = '#120a11', CREAM = '#fff1dc', {sin, cos, abs, floor, min, max, PI} = Math;
+  const h = (a, b) => { let n = Math.imul((a | 0) + 11, 374761393) ^ Math.imul((b | 0) + 7, 668265263); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+  const wrap = f => (x, ...a) => { x.save(); try { return f(x, ...a); } finally { x.restore(); } };
+  const dot = (x, a, b, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(a, b, max(0, r), 0, TAU); x.fill(); };
+  const oval = (x, a, b, rx, ry, f, q = 0) => { x.fillStyle = f; x.beginPath(); x.ellipse(a, b, rx, ry, q, 0, TAU); x.fill(); };
+  const rect = (x, a, b, w, t, f) => { x.fillStyle = f; x.fillRect(a, b, w, t); };
+  const box = (x, a, b, w, t, r, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(a, b, w, t, r); x.fill(); };
+  // points are flat [x,y,x,y..] in local units
+  const poly = (x, p, f) => { x.fillStyle = f; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath(); x.fill(); };
+  const line = (x, p, w, s) => { x.strokeStyle = s; x.lineWidth = w; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
+  const arc = (x, a, b, r, p, q, w, s) => { x.strokeStyle = s; x.lineWidth = w; x.beginPath(); x.arc(a, b, r, p, q); x.stroke(); };
+  const unit = (x, a, b, z) => { x.translate(a, b); x.scale(z, z); x.lineCap = x.lineJoin = 'round'; };
+
+  // ---- loot, drawn in a -.5 to .5 box
+  const shadow = (x, w = .28) => oval(x, 0, .33, w, .06, '#160b1455');
+  const loot = {
+    ore(x) { poly(x, [-.28, .14, -.1, -.22, .04, .14], '#1fae93'); poly(x, [-.05, .2, .12, -.28, .28, .16], '#3fe6c4'); poly(x, [.06, .06, .12, -.28, .15, .1], '#d2fff4'); },
+    air(x, c) { const y = sin(c * 2) * .03; for (const [p, q, r] of [[-.08, .05, .21], [.17, -.14, .12], [.19, .17, .08]]) { dot(x, p, y + q, r, '#a9defa'); dot(x, p - r * .3, y + q - r * .35, r * .35, '#fff'); } },
+    gem(x, c) { shadow(x, .2); poly(x, [-.27, -.06, -.14, -.24, .14, -.24, .27, -.06, 0, .3], '#ff5f8f'); poly(x, [.08, -.06, .27, -.06, 0, .3], '#c22e63'); poly(x, [-.27, -.06, -.14, -.24, -.08, -.06], '#ffc4d6'); poly(x, [-.08, -.06, 0, -.24, .08, -.06], '#ff9dbb');
+      const k = max(0, sin(c * 2.2)) * .13; if (k > .02) poly(x, [.2, -.26 - k, .2 + k * .25, -.26 - k * .25, .2 + k, -.26, .2 + k * .25, -.26 + k * .25, .2, -.26 + k, .2 - k * .25, -.26 + k * .25, .2 - k, -.26, .2 - k * .25, -.26 - k * .25], '#fff'); },
+    crate(x) { shadow(x, .32); box(x, -.28, -.24, .56, .54, .05, '#8a5a36'); rect(x, -.23, -.19, .46, .44, '#b98352'); line(x, [-.2, .22, .2, -.16], .09, '#8a5a36'); rect(x, -.28, -.24, .56, .09, '#d9a56c'); rect(x, -.28, .2, .56, .1, '#6b4226'); for (const a of [-.22, .22]) { dot(x, a, -.19, .025, '#5e3a22'); dot(x, a, .25, .025, '#d9a56c'); } },
+    fossil(x) { oval(x, 0, .03, .31, .29, '#7c6650'); oval(x, -.02, 0, .29, .27, '#eadcbc'); x.strokeStyle = '#9b8160'; x.lineWidth = .055; x.beginPath(); for (let i = 0; i <= 26; i++) { const q = i * .52, r = .025 + i * .0085; x.lineTo(-.02 + cos(q) * r, sin(q) * r); } x.stroke(); for (let i = 0; i < 9; i++) { const q = i * .7; line(x, [-.02 + cos(q) * .2, sin(q) * .19, -.02 + cos(q) * .27, sin(q) * .25], .03, '#c0a881'); } },
+    shrine(x, c) { shadow(x, .32); rect(x, -.29, .2, .58, .11, '#6d6280'); rect(x, -.24, .12, .48, .09, '#978bab'); box(x, -.19, -.25, .38, .39, [.18, .18, 0, 0], '#978bab'); box(x, -.12, -.16, .24, .3, [.12, .12, 0, 0], '#2a1836'); const f = sin(c * 9) * .02; poly(x, [-.07, .08, -.06, -.02, f, -.13, .07, -.01, .06, .08], '#b06bff'); poly(x, [-.03, .08, f * .5, -.03, .035, .08], '#f2dcff'); },
+    geode(x) { shadow(x); oval(x, 0, .02, .31, .27, '#5d5268'); oval(x, -.03, -.02, .27, .23, '#877a94'); oval(x, .03, .03, .22, .18, '#f3e6ff'); oval(x, .03, .03, .19, .15, '#6b2fb0'); for (let i = 0; i < 7; i++) { const q = i * TAU / 7; poly(x, [.03 + cos(q - .35) * .19, .03 + sin(q - .35) * .15, .03 + cos(q) * .05, .03 + sin(q) * .04, .03 + cos(q + .35) * .19, .03 + sin(q + .35) * .15], i % 2 ? '#a55cf0' : '#d3a4ff'); } },
+    spring(x, c) { oval(x, 0, .2, .33, .13, '#6f7f94'); oval(x, 0, .18, .28, .09, '#2f8fe0'); oval(x, -.05, .16, .15, .035, '#8fd3ff'); for (const m of [-1, 1]) { x.strokeStyle = '#5fbcff'; x.lineWidth = .07; x.beginPath(); x.moveTo(0, .16); x.quadraticCurveTo(m * .02, -.38, m * .2, .06); x.stroke(); } for (let i = 0; i < 3; i++) { const q = (c * .9 + i / 3) % 1; dot(x, (i - 1) * .13 * (1 + q), -.12 - sin(q * PI) * .16, .035, '#d8f2ff'); } },
+    mushroom(x) { shadow(x, .24); box(x, .1, .06, .1, .24, .04, '#e8d6b4'); oval(x, .15, .07, .14, .09, '#e0483c'); box(x, -.14, -.02, .17, .33, .07, '#fff1dc'); rect(x, -.02, .05, .05, .22, '#d9c39c'); x.fillStyle = '#ff5a4d'; x.beginPath(); x.ellipse(-.055, .03, .27, .3, 0, PI, TAU); x.fill(); x.fillStyle = '#b8322c'; x.fillRect(-.325, .02, .54, .035); dot(x, -.16, -.08, .05, CREAM); dot(x, .01, -.16, .055, CREAM); dot(x, .11, -.03, .04, CREAM); },
+    egg(x, c) { shadow(x, .22); x.rotate(sin(c * 7) * (sin(c * 1.3) > .5 ? .1 : 0)); oval(x, 0, .02, .21, .28, '#a8c94a'); oval(x, -.03, -.01, .17, .24, '#d5ef7c'); dot(x, -.07, .08, .05, '#7d9c2c'); dot(x, .07, -.04, .06, '#7d9c2c'); dot(x, .05, .16, .035, '#7d9c2c'); dot(x, -.05, -.12, .035, '#7d9c2c'); oval(x, -.1, -.08, .03, .06, '#fff', .4); },
+  };
+  const tile = wrap((x, id, cx, cy, z, clock = 0) => { const f = loot[id]; if (f) { unit(x, cx, cy, z); f(x, clock + cx * .01); } });
+
+  // ---- undug rock, one texture per layer kind. l lit, d shade, a..e hashes, coordinates 0 to 1
+  const tex = [
+    (x, l, d, a, b, c) => { x.strokeStyle = d; x.lineWidth = .05; for (let i = 0; i < 2; i++) { const s = .25 + i * .4 + a * .15; x.beginPath(); x.moveTo(s, .12); x.quadraticCurveTo(s + (b - .5) * .5, .4, s + (c - .5) * .3, .55 + b * .25); x.stroke(); line(x, [s + (b - .5) * .2, .36, s + (a < .5 ? .15 : -.15), .52], .035, d); } dot(x, .2 + c * .6, .76, .045, l); },
+    (x, l, d, a, b) => { for (let i = 0; i < 3; i++) { const y = .34 + i * .19; x.strokeStyle = i === 1 ? l : d; x.lineWidth = .07; x.beginPath(); x.moveTo(.08, y); x.quadraticCurveTo(.3, y + (a - .5) * .16, .5, y); x.quadraticCurveTo(.7, y - (b - .5) * .16, .92, y); x.stroke(); } },
+    (x, l, d, a, b, c) => { for (const [p, q, r] of [[.27 + a * .1, .42, .1], [.65, .35 + b * .12, .07], [.6 + c * .12, .7, .11], [.3, .75, .05]]) { dot(x, p, q, r, l); dot(x, p + .018, q + .018, r * .8, d); } },
+    (x, l, d, a, b) => { poly(x, [.12, .85, .2 + a * .1, .35, .42, .85], d); poly(x, [.5, .88, .62 + b * .15, .28, .86, .88], d); poly(x, [.2 + a * .1, .35, .31, .6, .42, .85], l); poly(x, [.62 + b * .15, .28, .74, .55, .86, .88], l); },
+    (x, l, d, a, b) => { const p = .34 + a * .3, q = .46 + b * .14; oval(x, p, q - .02, .2, .17, l); oval(x, p, q + .01, .17, .14, d); oval(x, p + .01, q + .03, .11, .09, '#160b1488'); dot(x, .8 - a * .5, .78, .05, d); },
+    (x, l, d, a, b) => { poly(x, [.08, .3, .45, .22, .55 + a * .1, .55, .3, .7], d); poly(x, [.6, .25, .9, .35, .85, .7, .62 + a * .1, .55], d); line(x, [.09, .3, .45, .22, .55 + a * .1, .55, .85, .7 + b * .1], .035, l); },
+    (x, l, d, a, b) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) box(x, .1 + j * .42 - (i % 2) * .02, .24 + i * .22, .36 + (a - .5) * .06, .15, .05, (i + j + (b > .5)) % 2 ? d : l + '99'); },
+    (x, l, d, a) => { for (let i = 0; i < 4; i++) line(x, a > .5 ? [.12, .4 + i * .15, .3 + i * .18, .2 + i * .05] : [.88, .4 + i * .15, .7 - i * .18, .2 + i * .05], .05, i % 2 ? l : d); },
+    (x, l, d, a, b, c) => { line(x, [.1, .3 + a * .3, .4, .5, .55, .35 + b * .3, .9, .6 + c * .2], .1, d); line(x, [.1, .28 + a * .3, .4, .48, .55, .33 + b * .3, .9, .58 + c * .2], .045, l); },
+    (x, l, d, a, b) => { for (let i = 0; i < 9; i++) dot(x, .16 + (i % 3) * .32 + h(i, a * 99) * .1, .32 + floor(i / 3) * .22 + h(i, b * 99) * .06, .025 + h(i, 5 + a * 9) * .035, i % 3 ? d : l); },
+    (x, l, d, a, b) => { const p = .4 + a * .2, q = .5 + b * .1; for (const r of [.3, .2, .1]) arc(x, p, q, r, .3 + a, 5 + a, .05, r === .2 ? l : d); },
+    (x, l, d, a, b) => { poly(x, [.3 + a * .1, .28, .55, .5, .3, .82, .1, .55], d); poly(x, [.3 + a * .1, .28, .55, .5, .3, .5], l); poly(x, [.72, .4 + b * .1, .88, .62, .7, .86, .56, .66], d); },
+    (x, l, d, a, b) => { for (let i = 0; i < 4; i++) { const p = .15 + i * .22; rect(x, p, .26, .035, .6, i % 2 ? l : d); line(x, [p + .02, .4 + h(i, a * 50) * .2, p + .13, .5 + h(i, b * 50) * .2], .035, d); } },
+    (x, l, d, a, b, c) => { for (let i = 0; i < 4; i++) { const p = .25 + (i % 2) * .45 + a * .08, q = .38 + floor(i / 2) * .32, r = .11 + h(i, c * 40) * .04; dot(x, p, q, r, d); arc(x, p, q, r, PI, PI * 1.7, .04, l); } },
+  ];
+  const rock = wrap((x, t, px, py, z, pal, near) => {
+    const [m, l, d] = pal, a = h(t.r, t.c), b = h(t.c * 5 + 3, t.r * 11), c = h(t.r * 7 + 1, t.c * 3);
+    rect(x, px, py, z, z, d); box(x, px + 1, py + 1, z - 2, z - 4, z * .16, m); box(x, px + 1, py + 1, z - 2, z * .15, z * .1, l);
+    x.translate(px, py); x.scale(z, z); x.lineCap = x.lineJoin = 'round';
+    x.globalAlpha = .62; tex[((t.k | 0) % 14 + 14) % 14](x, l, d, a, b, c); x.globalAlpha = 1;
+    if (t.hard > 0) { box(x, .04, .04, .92, .88, .14, '#cfd8e633'); const p = [.5, .08, .42 + a * .14, .32, .56, .5, .44, .7, .54, .92]; line(x, p, .075, '#120a11cc'); line(x, [.56, .5, .78, .42 + b * .1, .92, .54], .05, '#120a11cc'); if (t.hard > 1) { line(x, [.44, .32, .22, .4, .08, .34], .05, '#120a11cc'); line(x, [.44, .7, .24, .78], .05, '#120a11cc'); } for (const [u, v] of [[.12, .14], [.88, .14], [.12, .84], [.88, .84]]) dot(x, u, v, .045, '#e6edf5'); }
+    if (!near) rect(x, 0, 0, 1, 1, '#160b1466');
+  });
+
+  // ---- bugs. Local units, head up. leg wiggle comes from k
+  const legs = (x, k, w = .36, n = 3, s = .11) => { for (let i = 0; i < n; i++) for (const m of [-1, 1]) { const y = (i - (n - 1) / 2) * s + .04; line(x, [m * .1, y, m * w * .7, y - .03, m * w, y + .06 + sin(k + i * 2 + m) * .05], .05, INK); } };
+  const eyes = (x, y = -.27, w = .06, r = .05) => { for (const m of [-1, 1]) { dot(x, m * w, y, r, '#fff'); dot(x, m * w, y - .01, r * .5, INK); } };
+  const half = (x, rx, ry, y, f) => { x.fillStyle = f; x.beginPath(); x.ellipse(0, y, rx, ry, 0, -PI / 2, PI / 2); x.fill(); };
+  const wing = (x, k, w, t, f, y = -.04) => { const s = .55 + abs(sin(k)) * .45; for (const m of [-1, 1]) { oval(x, m * w * s * .8, y - .06, w * s, t, f, m * -.45); oval(x, m * w * s * .65, y + .15, w * .65 * s, t * .75, f, m * .5); } };
+  const art = {
+    layer(x, k) { legs(x, k); oval(x, 0, .07, .23, .27, '#ff6fae'); half(x, .23, .27, .07, '#b83377'); rect(x, -.02, -.18, .04, .5, '#7d1f4f'); dot(x, -.11, .04, .05, CREAM); dot(x, .1, .16, .045, CREAM); dot(x, 0, -.23, .14, '#3a1230'); eyes(x); },
+    chewer(x, k) { legs(x, k, .34); box(x, -.2, -.12, .4, .46, .14, '#ff9a3d'); rect(x, .03, -.06, .17, .34, '#c9631a'); rect(x, -.2, .04, .4, .05, '#8a3f12'); rect(x, -.2, .17, .4, .05, '#8a3f12'); box(x, -.2, -.3, .4, .24, .1, '#7a3310'); const j = abs(sin(k * .7)) * .07; for (const m of [-1, 1]) poly(x, [m * .19, -.28, m * (.17 + j), -.47, m * (.01 + j), -.42, m * .07, -.28], '#ffe9c4'); eyes(x, -.2, .09, .05); },
+    leech(x, k) { x.strokeStyle = '#3b1f66'; x.lineWidth = .25; const p = i => sin(k * .5 + i) * .09; x.beginPath(); x.moveTo(p(0), -.24); x.bezierCurveTo(p(1) * 2, -.05, p(2) * 2, .12, p(3), .3); x.stroke(); x.strokeStyle = '#8f5be0'; x.lineWidth = .18; x.stroke(); x.strokeStyle = '#c9a4ff'; x.lineWidth = .05; x.setLineDash([.02, .1]); x.stroke(); x.setLineDash([]); dot(x, p(0), -.29, .14, '#8f5be0'); dot(x, p(0), -.33, .085, '#3a0d2e'); for (let i = 0; i < 5; i++) { const q = i * TAU / 5; dot(x, p(0) + cos(q) * .065, -.33 + sin(q) * .065, .022, '#fff'); } },
+    glutton(x, k) { legs(x, k, .44, 3, .15); oval(x, 0, .07, .35, .33, '#7ccf4a'); half(x, .35, .33, .07, '#4c9628'); oval(x, 0, .02, .22, .15 + sin(k * .4) * .03, '#3a1230'); for (let i = -2; i < 3; i++) poly(x, [i * .075 - .03, -.09, i * .075 + .03, -.09, i * .075, -.02], '#fff'); oval(x, 0, .11, .1, .045, '#ff6f7f'); eyes(x, -.23, .1, .075); },
+    armor(x, k) { legs(x, k, .37); box(x, -.26, -.17, .52, .5, .16, '#8fa1b8'); box(x, 0, -.17, .26, .5, [0, .16, .16, 0], '#5d6f88'); rect(x, -.26, -.02, .52, .04, '#36435a'); rect(x, -.26, .14, .52, .04, '#36435a'); for (const m of [-1, 1]) { dot(x, m * .18, -.09, .03, '#e9f1fb'); dot(x, m * .18, .08, .03, '#e9f1fb'); } poly(x, [-.15, -.15, -.13, -.33, 0, -.48, .13, -.33, .15, -.15], '#36435a'); eyes(x, -.24, .065, .045); },
+    moth(x, k) { wing(x, k * .8, .26, .17, '#d9b98c'); for (const m of [-1, 1]) dot(x, m * .22, -.1, .055, '#8a5a36'); box(x, -.07, -.17, .14, .43, .07, '#8a6a4a'); for (const y of [0, .1]) rect(x, -.07, y, .14, .035, '#5e4430'); dot(x, 0, -.2, .1, '#fff1dc'); for (const m of [-1, 1]) line(x, [m * .04, -.28, m * .1, -.38, m * .19, -.41], .035, '#5e4430'); eyes(x, -.21, .045, .035); },
+    bomber(x, k) { legs(x, k, .37); dot(x, 0, .08, .27, '#8c7a96'); dot(x, .015, .095, .245, '#574560'); dot(x, -.09, -.03, .06, '#b9a8c2'); rect(x, -.26, .07, .52, .07, '#ff5a4d'); box(x, -.08, -.27, .16, .1, .02, '#8c7a86'); x.strokeStyle = '#d9b98c'; x.lineWidth = .045; x.beginPath(); x.moveTo(0, -.27); x.quadraticCurveTo(.02, -.42, .15, -.39); x.stroke(); dot(x, .16, -.39, .07 + sin(k * 2) * .02, '#ff8a3d'); dot(x, .16, -.39, .035, '#fff3a8'); eyes(x, -.05, .09, .055); },
+    golden(x, k) { legs(x, k, .35); oval(x, 0, .07, .23, .27, '#ffd23f'); half(x, .23, .27, .07, '#e0a11b'); line(x, [0, -.17, 0, .32], .035, '#9a6410'); oval(x, -.1, -.02, .04, .1, '#fffbe0', .3); dot(x, 0, -.23, .13, '#9a6410'); eyes(x); for (let i = 0; i < 3; i++) { const q = max(0, sin(k * .25 + i * 2.1)) * .09, a = [-.33, .34, .2][i], b = [-.2, -.05, .38][i]; poly(x, [a, b - q, a + q * .3, b, a, b + q, a - q * .3, b], '#fffbe0'); poly(x, [a - q, b, a, b - q * .3, a + q, b, a, b + q * .3], '#fffbe0'); } },
+    queen(x, k) { x.scale(1.22, 1.22); wing(x, k * .7, .2, .1, '#fff1dc99'); legs(x, k, .34); oval(x, 0, .14, .2, .28, '#ffcf5a'); half(x, .2, .28, .14, '#c98a1b'); for (const y of [.06, .17, .28]) rect(x, -.15, y, .3, .04, '#7a3a10'); dot(x, 0, -.17, .15, '#b83377'); eyes(x, -.18, .065, .05); poly(x, [-.14, -.27, -.17, -.44, -.06, -.35, 0, -.48, .06, -.35, .17, -.44, .14, -.27], '#3fe6c4'); dot(x, 0, -.32, .03, '#ff5a4d'); },
+    shellback(x, k, b) { if (!b.shut) { legs(x, k, .4); dot(x, 0, -.27, .13, '#7fd6b0'); eyes(x, -.3); } oval(x, 0, .06, .31, .28, '#1f6b58'); oval(x, -.02, .03, .27, .24, '#35a184'); poly(x, [-.1, -.08, .06, -.08, .14, .04, .06, .16, -.1, .16, -.18, .04], '#1f6b58'); poly(x, [-.08, -.05, .04, -.05, .1, .04, .04, .13, -.08, .13, -.14, .04], '#6fd9b4'); for (const p of [[-.08, -.08, -.12, -.17], [.06, -.08, .11, -.16], [.14, .04, .25, .05], [.06, .16, .1, .25], [-.1, .16, -.13, .24]]) line(x, p, .035, '#1f6b58'); },
+    lanternmoth(x, k) { const g = .3 + sin(k * .2) * .03; dot(x, 0, .18, g, '#ffe27a22'); wing(x, k * .8, .27, .15, '#4a5fb8'); for (const m of [-1, 1]) dot(x, m * .22, -.1, .06, '#9fe8ff'); box(x, -.07, -.18, .14, .28, .07, '#26305e'); oval(x, 0, .2, .13, .16, '#ffd23f'); oval(x, -.02, .18, .07, .1, '#fffbe0'); rect(x, -.11, .06, .22, .045, '#26305e'); dot(x, 0, -.21, .1, '#26305e'); eyes(x, -.22, .05, .042); for (const m of [-1, 1]) line(x, [m * .04, -.29, m * .13, -.4], .035, '#9fe8ff'); },
+  };
+  const bug = wrap((x, b, cx, cy, z, clock) => {
+    if (b.lay || b.chew) cx += sin(clock * 40) * z * .03;
+    unit(x, cx, cy, z); oval(x, 0, .36, .25, .05, '#160b1444');
+    x.save(); (art[b.kind] || art.layer)(x, clock * 14 + (b.id | 0), b); x.restore();
+    if (b.shut && b.kind !== 'shellback') { oval(x, 0, .05, .34, .32, '#9fb4cc88'); arc(x, 0, .05, .32, PI, PI * 1.6, .05, '#e9f1fb'); }
+    const n = min(12, b.max | 0); if (n > 1) { const g = min(.13, .8 / n); box(x, -g * n / 2 - .02, .395, g * n + .04, .13, .06, '#120a11cc'); for (let i = 0; i < n; i++) dot(x, (i - (n - 1) / 2) * g, .46, min(.045, g * .42), i < b.hp ? '#ff5a4d' : '#6b4a5c'); }
+  });
+
+  const miner = wrap((x, cx, cy, z, clock, swing = 0, look) => {
+    const L = {hat: '#ffd23f', shirt: '#3d74c9', beard: '#8a3f22', ...(look || {})};
+    unit(x, cx, cy, z); oval(x, 0, .4, .26, .07, '#0006'); x.translate(0, sin(clock * 3) * .015);
+    x.save(); x.translate(.26, .04); x.rotate(swing > 0 ? -.9 + swing * 5 : .3); rect(x, -.03, -.3, .06, .5, '#b98352'); x.fillStyle = '#dfe6ee'; x.beginPath(); x.moveTo(-.24, -.2); x.quadraticCurveTo(0, -.44, .24, -.2); x.quadraticCurveTo(0, -.31, -.24, -.2); x.fill(); x.restore();
+    box(x, -.15, .28, .13, .12, .04, '#3a2430'); box(x, .03, .28, .13, .12, .04, '#3a2430');
+    box(x, -.19, .02, .38, .32, .09, L.shirt); box(x, .04, .04, .15, .3, .06, '#0003'); rect(x, -.19, .22, .38, .05, '#3a2430'); rect(x, -.03, .215, .06, .06, '#ffd23f');
+    dot(x, 0, -.08, .18, '#f0b88c'); x.fillStyle = L.beard; x.beginPath(); x.arc(0, -.02, .17, .1, 3.04); x.fill(); oval(x, 0, -.03, .04, .03, '#d9966a');
+    dot(x, -.06, -.09, .025, '#21141f'); dot(x, .07, -.09, .025, '#21141f');
+    x.fillStyle = L.hat; x.beginPath(); x.arc(0, -.14, .21, PI, 0); x.fill(); x.fillStyle = '#0002'; x.beginPath(); x.arc(0, -.14, .21, -PI / 2.6, 0); x.lineTo(.07, -.14); x.fill();
+    box(x, -.26, -.17, .52, .06, .03, L.hat); box(x, -.26, -.14, .52, .03, .015, '#0003'); dot(x, 0, -.24, .075, '#fffbe0');
+  });
+
+  // ---- faint floor marks in dug tunnel
+  const floorArt = [
+    x => { line(x, [.24, .7, .7, .8], .06, CREAM); for (const [a, b] of [[.22, .67], [.23, .74], [.72, .77], [.71, .84]]) dot(x, a, b, .045, CREAM); },
+    x => { for (let i = 0; i < 3; i++) line(x, [.15, .7 + i * .08, .4, .74 + i * .08, .85, .69 + i * .08], .03, CREAM); },
+    x => { for (const [a, b, r] of [[.25, .75, .08], [.45, .82, .05], [.75, .72, .1]]) arc(x, a, b, r, 0, TAU, .03, '#b8ffb0'); },
+    x => { poly(x, [.15, .88, .24, .62, .33, .88], '#9fe8ff'); poly(x, [.68, .88, .8, .55, .88, .88], '#9fe8ff'); },
+    x => { for (const a of [.2, .34, .75]) { rect(x, a - .015, .76, .03, .12, CREAM); oval(x, a, .76, .07, .04, '#ffb0d0'); } },
+    x => { line(x, [.12, .8, .35, .72, .5, .84, .85, .74], .035, '#ff8a3d'); },
+    x => { oval(x, .5, .8, .33, .07, '#7cc8ff'); oval(x, .42, .78, .14, .02, '#fff'); },
+    x => { for (const [a, b] of [[.2, .8], [.42, .7], [.64, .84], [.82, .72]]) dot(x, a, b, .035, '#ff8a3d'); },
+    x => { dot(x, .3, .74, .1, CREAM); rect(x, .24, .78, .12, .08, CREAM); dot(x, .265, .74, .025, INK); dot(x, .335, .74, .025, INK); },
+  ];
+  const back = wrap((x, k, px, py, z, r, c) => { const q = h(r * 3 + 5, c * 7 + 2); if (q > .115) return; x.translate(px, py); x.scale(z, z); x.lineCap = 'round'; x.globalAlpha = .1; floorArt[(k | 0) % 9](x); });
+
+  // ---- drifting air. mode by layer kind, positions come only from the clock
+  const DRIFT = ['dust', 'dust', 'bubble', 'spark', 'spore', 'ember', 'bubble', 'ember', 'spore', 'snow', 'spark', 'dust', 'ember', 'snow'];
+  const TINT = {dust: '#ffe6bd', bubble: '#a9e8d0', spark: '#bfeaff', spore: '#c8f08a', ember: '#ff9a3d', snow: '#ffffff'};
+  const ambient = wrap((x, k, vw, vh, clock) => {
+    const m = DRIFT[(k | 0) % 14], n = min(30, 10 + floor(vw * vh / 40000)), up = m === 'bubble' || m === 'ember' ? -1 : 1; x.fillStyle = x.strokeStyle = TINT[m]; x.lineWidth = 1.2;
+    for (let i = 0; i < n; i++) { const a = h(i, 41), b = h(i, 97), s = 8 + b * 22, H = vh + 40, y = (((b * H + up * clock * s) % H) + H) % H - 20, X = a * vw + sin(clock * (.3 + a * .6) + i) * 18, r = 1 + h(i, 3) * 2;
+      x.globalAlpha = (m === 'spark' ? max(0, sin(clock * 2 + i * 1.7)) : .6 + .4 * sin(clock + i)) * .4; x.beginPath(); if (m === 'spark') { x.moveTo(X, y - r * 2); x.lineTo(X + r, y); x.lineTo(X, y + r * 2); x.lineTo(X - r, y); x.fill(); } else { x.arc(X, y, m === 'bubble' ? r * 1.7 : r, 0, TAU); m === 'bubble' ? x.stroke() : x.fill(); } }
+  });
+
+  // ---- wall features, drawn in a 0..1 square and fitted to w,h
+  const feats = [
+    (x, l, d) => { arc(x, .5, .5, .36, 0, TAU, .16, d); arc(x, .48, .48, .35, 0, TAU, .1, l); x.strokeStyle = l; x.lineWidth = .06; x.beginPath(); for (let i = 0; i < 20; i++) x.lineTo(.48 + cos(i * .6) * i * .012, .48 + sin(i * .6) * i * .012); x.stroke(); for (let i = 0; i < 12; i++) { const q = i * TAU / 12; line(x, [.48 + cos(q) * .3, .48 + sin(q) * .3, .48 + cos(q) * .39, .48 + sin(q) * .39], .025, d); } },
+    x => { rect(x, .3, 0, .16, .62, '#6f7f94'); rect(x, .3, 0, .05, .62, '#a9b8ca'); rect(x, .3, .5, .7, .16, '#6f7f94'); rect(x, .38, .5, .62, .05, '#a9b8ca'); rect(x, .26, .2, .24, .07, '#4c596b'); rect(x, .72, .46, .07, .24, '#4c596b'); arc(x, .6, .4, .1, 0, TAU, .04, '#ff5a4d'); rect(x, .585, .4, .03, .12, '#4c596b'); },
+    x => { rect(x, .02, .88, .96, .04, '#8c98a8'); poly(x, [.1, .4, .9, .4, .78, .76, .22, .76], '#6b4a3a'); poly(x, [.58, .4, .9, .4, .78, .76, .56, .76], '#4a3128'); rect(x, .07, .36, .86, .07, '#a87450'); for (const [a, b] of [[.25, .34], [.42, .28], [.6, .3], [.75, .35]]) poly(x, [a - .1, .37, a, b - .1, a + .1, .37], '#3fe6c4'); for (const a of [.32, .68]) { dot(x, a, .8, .1, '#2b1a28'); dot(x, a, .8, .04, '#a9b8ca'); } },
+    x => { for (const [a, b, w, f, g] of [[.25, .4, .1, '#5a3fb0', '#9a7cf0'], [.75, .35, .1, '#5a3fb0', '#9a7cf0'], [.5, .1, .14, '#7a4fd8', '#c9a4ff'], [.38, .55, .09, '#5a3fb0', '#c9a4ff'], [.64, .55, .08, '#5a3fb0', '#c9a4ff']]) { poly(x, [a - w, .92, a - w, b + .15, a, b, a + w, b + .15, a + w, .92], f); poly(x, [a - w, .92, a - w, b + .15, a, b, a, .92], g); } },
+    x => { const c = '#eadcbc'; dot(x, .26, .3, .15, c); rect(x, .2, .38, .15, .1, c); dot(x, .22, .3, .04, INK); dot(x, .32, .3, .035, INK); line(x, [.36, .42, .55, .5, .86, .56], .05, c); for (let i = 0; i < 4; i++) arc(x, .46 + i * .09, .57 + i * .012, .1, -.6, 1.6, .03, c); line(x, [.44, .5, .3, .68, .42, .8], .04, c); line(x, [.86, .56, .8, .76, .94, .86], .045, c); },
+    x => { rect(x, .12, .15, .1, .8, '#8a5a36'); rect(x, .78, .15, .1, .8, '#5e3a22'); rect(x, .04, .1, .92, .12, '#a87450'); rect(x, .485, .22, .03, .14, '#2b1a28'); dot(x, .5, .48, .26, '#ffd23f22'); box(x, .4, .36, .2, .24, .04, '#4c596b'); rect(x, .43, .4, .14, .16, '#ffe27a'); },
+  ];
+  const wall = wrap((x, k, px, py, w, t, seed = 0) => { const q = min(w, t); x.translate(px + (w - q) / 2, py + (t - q) / 2); x.scale(q, q); x.lineCap = x.lineJoin = 'round'; x.globalAlpha = .75; feats[floor(h(seed, (k | 0) + 13) * feats.length)](x, '#eadcbc', '#7c6650'); });
+
+  // ---- gear icons, 28x28
+  const P = (d, f) => `<path d="${d}" fill="${f}"/>`, S = (d, c, w = 2.5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, C = (a, b, r, f) => `<circle cx="${a}" cy="${b}" r="${r}" fill="${f}"/>`, R = (a, b, w, t, f, r = 0) => `<rect x="${a}" y="${b}" width="${w}" height="${t}" rx="${r}" fill="${f}"/>`;
+  const icons = {
+    tank: R(8, 7, 12, 18, '#5fbcff', 5) + R(15, 7, 5, 18, '#2f7fc4', 4) + R(11, 3, 6, 4, '#a9b8ca', 1) + R(8, 14, 12, 3, CREAM),
+    filter: R(5, 9, 18, 13, '#6f7f94', 4) + S('M9 13v5M14 13v5M19 13v5', '#dfe6ee') + R(10, 5, 8, 4, '#a9b8ca', 1),
+    suit: P('M9 4h10l5 6-4 4v11H8V14l-4-4z', '#ff8a3d') + P('M14 4h5l5 6-4 4v11h-6z', '#c9631a') + R(8, 17, 12, 3, '#fff3a8'),
+    fuse: C(12, 17, 8, '#4a3546') + C(9, 14, 2, '#8c7a86') + S('M17 10c1-4 4-4 6-3', '#d9b98c') + C(23, 7, 3, '#ff8a3d') + C(23, 7, 1.4, '#fff3a8'),
+    nose: P('M12 4c0 7-7 10-7 15 0 4 5 5 8 3 3 3 9 1 9-3 0-5-5-7-6-15z', '#f0b88c') + C(10, 20, 2, '#8a3f22') + C(17, 20, 2, '#8a3f22'),
+    lungs: P('M12 9c-5 0-8 7-8 12 0 4 8 3 8-1z', '#ff8fb0') + P('M16 9c5 0 8 7 8 12 0 4-8 3-8-1z', '#d9527c') + S('M14 3v8M14 9l-3 3M14 9l3 3', CREAM, 2),
+    swatter: S('M7 25l7-11', '#b98352', 3) + R(11, 2, 12, 13, '#ff5a4d', 3) + S('M15 4v9M19 4v9M13 7h8M13 11h8', '#ffc0b8', 1.2),
+    detector: S('M20 3L11 19', '#a9b8ca', 3) + `<ellipse cx="10" cy="21" rx="8" ry="4" fill="#3fe6c4"/><ellipse cx="10" cy="21" rx="4" ry="1.8" fill="#14524a"/>` + S('M18 3h5', '#ff8a3d', 3),
+    boots: P('M9 4h8v11l7 4v5H7z', '#a87450') + R(7, 22, 17, 3, '#3a2430', 1) + R(9, 4, 8, 3, '#d9a56c'),
+    reserve: R(4, 8, 9, 16, '#5fbcff', 4) + R(15, 8, 9, 16, '#3fe6c4', 4) + S('M8 8V5h11v3', '#a9b8ca'),
+    dynamite: R(5, 10, 6, 15, '#ff5a4d', 1) + R(11, 10, 6, 15, '#e0483c', 1) + R(17, 10, 6, 15, '#b8322c', 1) + R(4, 15, 20, 4, CREAM) + S('M14 10c0-5 4-3 5-6', '#d9b98c', 2) + C(19, 4, 2.2, '#ffd23f'),
+    drill: P('M8 12h12l-6 14z', '#dfe6ee') + S('M9 16l8-2M11 20l5-2', '#6f7f94', 2) + R(6, 4, 16, 8, '#ff8a3d', 2) + R(6, 9, 16, 3, '#c9631a'),
+    canary: `<ellipse cx="13" cy="17" rx="8" ry="7" fill="#ffd83d"/>` + C(18, 10, 5, '#ffd83d') + C(19, 9, 1.3, '#21141f') + P('M22 9l5 2-5 2z', '#ff8a3d') + P('M12 15l-9 3 7 4z', '#e0a800'),
+    spray: R(7, 11, 12, 14, '#7ccf4a', 2) + R(10, 6, 6, 5, '#a9b8ca', 1) + R(7, 16, 12, 4, CREAM) + C(21, 6, 1.5, '#dfe6ee') + C(25, 4, 1.5, '#dfe6ee') + C(25, 9, 1.5, '#dfe6ee'),
+    air: C(12, 16, 8, '#a9defa') + C(9, 13, 2.5, '#fff') + C(21, 8, 4, '#a9defa') + C(20, 7, 1.3, '#fff'),
+    ore: P('M3 22L10 8l6 14z', '#1fae93') + P('M10 23l8-19 7 19z', '#3fe6c4') + P('M16 18l2-14 2 16z', '#d2fff4'),
+    bug: S('M5 11l5 3M4 17h6M5 23l5-3M23 11l-5 3M24 17h-6M23 23l-5-3', '#c9a4ff', 2) + `<ellipse cx="14" cy="17" rx="6" ry="8" fill="#ff6fae"/>` + R(13, 10, 2, 15, '#b83377') + C(14, 8, 4, '#8f3a6a') + C(12, 7, 1.2, '#fff') + C(16, 7, 1.2, '#fff'),
+    blast: P('M14 2l3 7 7-3-3 7 6 4-7 1 1 8-7-5-7 5 1-8-7-1 6-4-3-7 7 3z', '#ff8a3d') + C(14, 15, 4, '#fff3a8'),
+    flag: R(7, 3, 3, 22, CREAM, 1) + P('M10 4l14 6-14 6z', '#ff5a4d'),
+    light: R(9, 9, 10, 13, '#ffe27a', 2) + R(7, 21, 14, 4, '#6f7f94', 1) + R(8, 6, 12, 4, '#6f7f94', 1) + S('M10 6c0-5 8-5 8 0', '#a9b8ca', 2) + C(14, 16, 3, '#fff'),
+    luck: C(10, 9, 5, '#7ccf4a') + C(18, 9, 5, '#5fb234') + C(10, 17, 5, '#5fb234') + C(18, 17, 5, '#7ccf4a') + S('M14 13c0 6 1 9 4 12', '#4c9628'),
+    speed: P('M16 2L5 16h7l-2 10 12-15h-8z', '#ffd23f') + P('M16 2l-2 9h8L10 26l3-12z', '#e0a11b'),
+    skull: C(14, 12, 9, '#eadcbc') + R(9, 17, 10, 7, '#eadcbc', 2) + C(10.5, 12, 2.6, '#7a2fb8') + C(17.5, 12, 2.6, '#7a2fb8') + S('M12.5 21v3M15.5 21v3', '#7c6650', 1.3),
+    heart: P('M14 25C2 16 3 5 9 5c3 0 5 3 5 3s2-3 5-3c6 0 7 11-5 20z', '#ff5a4d') + C(9, 10, 2, '#ffc0b8'),
+    coin: C(14, 14, 10, '#e0a11b') + C(13, 13, 9, '#ffd23f') + R(11.5, 8, 3, 10, '#e0a11b', 1),
+    pick: S('M8 24L18 9', '#b98352', 3.5) + P('M6 6Q17 1 25 14Q16 7 6 6z', '#dfe6ee'),
+  };
+  // loose word matches, so new gear lands on a fitting picture
+  const words = [[/dyna|tnt|bomb/, 'dynamite'], [/drill|bore/, 'drill'], [/bird|canar|feather/, 'canary'], [/spray|poison/, 'spray'], [/boot|shoe/, 'boots'], [/lung|breath/, 'lungs'], [/lamp|lantern|torch|candle/, 'light'], [/coin|purse|wallet|bank/, 'coin'], [/heart|life/, 'heart'], [/pick|hammer/, 'pick'], [/clover|charm|dice/, 'luck'], [/suit|vest|plate/, 'suit'], [/skull|bone/, 'skull']];
+  const gearIcon = item => { const g = item || {}, id = String(g.id || ''), tags = g.tags || []; let k = icons[id] ? id : (words.find(w => w[0].test(id)) || [])[1]; if (!k && g.rarity === 'cursed') k = 'skull'; if (!k) k = tags.find(t => icons[t]) || 'pick'; return `<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">${icons[k]}</svg>`; };
+
+  return {tile, rock, bug, miner, back, ambient, gearIcon, wall, icons: Object.keys(icons)};
+})();
+if (typeof module !== 'undefined') module.exports = ART;
+</script>
+<script>
+// Deep Dig sound: everything is synthesised with WebAudio. No files. Every public call is safe with no AudioContext.
+const AUDIO = (() => {
+  const SFX_VOL = .8, MUS_VOL = .3, MAX_VOICES = 36;
+  let ac = null, master, sfx, mus, echo, padG, padF, noise, muted = false, paused = false, asked = 0, voices = 0;
+  const last = {}, combo = { n: 0, t: -9 };
+  const m = { next: 0, step: 0, kind: -1, deg: 4, bar: 0 };
+  const safe = f => (...a) => { try { return f(...a) } catch (e) { return undefined } };
+  const num = (v, d) => { v = Number(v); return Number.isFinite(v) ? v : d };
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function build() {
+    const C = typeof globalThis !== 'undefined' && (globalThis.AudioContext || globalThis.webkitAudioContext);
+    if (!C) return false;
+    const c = new C(), gain = v => { const g = c.createGain(); g.gain.value = v; return g };
+    master = gain(muted ? 0 : .7);
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .2;
+    master.connect(comp); comp.connect(c.destination);
+    sfx = gain(SFX_VOL); sfx.connect(master);
+    mus = gain(paused ? 0 : MUS_VOL); mus.connect(master);
+    // Shared echo for plucks.
+    echo = c.createDelay(1.5); echo.delayTime.value = .4;
+    const fb = gain(.38), lp = c.createBiquadFilter(), wet = gain(.45);
+    lp.type = 'lowpass'; lp.frequency.value = 1800;
+    echo.connect(lp); lp.connect(fb); fb.connect(echo); lp.connect(wet); wet.connect(mus);
+    // Two seconds of noise, reused by every noisy sound and the pad.
+    noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = noise; src.loop = true;
+    padF = c.createBiquadFilter(); padF.type = 'bandpass'; padF.frequency.value = 300; padF.Q.value = 1.2;
+    padG = gain(0); src.connect(padF); padF.connect(padG); padG.connect(mus); src.start();
+    ac = c; return true;
+  }
+  const ready = () => ac && (ac.state === 'running' || Date.now() - asked < 800);
+
+  function finish(src, g, extra) {
+    voices++;
+    src.onended = () => { voices--; try { src.disconnect(); g.disconnect(); if (extra) extra.disconnect() } catch (e) {} };
+  }
+  function env(g, t, d, v, a) {
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(Math.max(.0002, v), t + a);
+    g.gain.exponentialRampToValueAtTime(.0001, t + a + d);
+  }
+  // One pitched voice: 2 nodes.
+  function tone(t, f, d, type, v, to, bus, a = .004) {
+    if (voices > MAX_VOICES) return null;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(Math.max(20, f), t);
+    if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
+    env(g, t, d, v, a); o.connect(g); g.connect(bus || sfx); finish(o, g); o.start(t); o.stop(t + d + a + .03); return g;
+  }
+  // One noise voice: 3 nodes.
+  function hiss(t, d, type, f, v, to, bus, a = .003) {
+    if (voices > MAX_VOICES) return;
+    const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; s.loop = true; q.type = type; q.frequency.setValueAtTime(f, t); q.Q.value = .9;
+    if (to) q.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + d);
+    env(g, t, d, v, a); s.connect(q); q.connect(g); g.connect(bus || sfx); finish(s, g, q);
+    s.start(t, Math.random() * 1.5); s.stop(t + d + a + .03);
+  }
+  const run = (t, notes, gap, d, type, v, p) => notes.forEach((n, i) => tone(t + i * gap, hz(n) * p, d, type, v));
+
+  // Each effect gets (start time, small random pitch factor, options).
+  const FX = {
+    dig(t, p) { hiss(t, .06, 'bandpass', 900 * p, .32, 350); tone(t, 180 * p, .06, 'square', .06, 85) },
+    ore(t, p) {
+      combo.n = t - combo.t < .9 ? Math.min(combo.n + 1, 14) : 0; combo.t = t;
+      const s = [0, 2, 4, 7, 9], f = hz(79 + s[combo.n % 5] + 12 * Math.floor(combo.n / 5));
+      tone(t, f, .13, 'triangle', .15); tone(t + .045, f * 1.5, .16, 'sine', .09);
+    },
+    air(t, p) { tone(t, 400 * p, .25, 'sine', .2, 780 * p); tone(t + .08, 560 * p, .2, 'sine', .1, 1050 * p); hiss(t, .25, 'highpass', 2500, .05, 6000) },
+    boom(t, p) { hiss(t, .7, 'lowpass', 2600 * p, .75, 90); tone(t, 125 * p, .55, 'sawtooth', .24, 32); tone(t, 70, .7, 'sine', .45, 28) },
+    dud(t, p) { hiss(t, .22, 'highpass', 4200, .12, 1500); tone(t + .18, 320 * p, .12, 'triangle', .16, 210) },
+    tnt(t, p) { hiss(t, .9, 'lowpass', 3400 * p, .8, 70); tone(t, 95 * p, .8, 'sine', .5, 25); hiss(t + .14, .5, 'bandpass', 700, .3, 160) },
+    flag(t, p) { tone(t, 620 * p, .06, 'triangle', .17, 800 * p); hiss(t, .03, 'highpass', 3000, .07) },
+    unflag(t, p) { tone(t, 520 * p, .07, 'triangle', .14, 340 * p) },
+    bug(t, p) { for (let i = 0; i < 3; i++) tone(t + i * .06, (250 + i * 35) * p, .045, 'sawtooth', .07, 380 * p) },
+    laying(t, p) { tone(t, 200 * p, .09, 'sawtooth', .045, 230 * p) },
+    laid(t, p) { tone(t, 165 * p, .28, 'square', .11, 70); tone(t + .05, 820 * p, .05, 'sine', .12, 420) },
+    swat(t, p) { hiss(t, .06, 'bandpass', 1700 * p, .4, 700); tone(t, 340 * p, .08, 'square', .09, 170) },
+    kill(t, p) { hiss(t, .1, 'bandpass', 1300 * p, .45, 400); tone(t, 520 * p, .16, 'square', .1, 110); tone(t + .07, 780 * p, .1, 'triangle', .12, 1040 * p) },
+    bosshit(t, p) { hiss(t, .16, 'lowpass', 1500 * p, .5, 200); tone(t, 150 * p, .22, 'sawtooth', .17, 60); tone(t, 610 * p, .12, 'square', .05, 300) },
+    clang(t, p) { tone(t, 730 * p, .3, 'square', .05); tone(t, 1130 * p, .38, 'triangle', .11); tone(t, 1870 * p, .22, 'sine', .08); hiss(t, .03, 'highpass', 4000, .15) },
+    tip(t, p) { tone(t, 1500 * p, .09, 'sine', .13, 2000 * p); tone(t + .11, 1700 * p, .12, 'sine', .13, 2300 * p) },
+    no(t, p) { tone(t, 120 * p, .07, 'square', .07); tone(t + .08, 95 * p, .09, 'square', .07) },
+    buy(t, p) { run(t, [77, 81, 84], .06, .14, 'triangle', .15, p); hiss(t, .04, 'highpass', 5000, .09) },
+    layer(t) { run(t, [60, 67, 72, 76], .11, .4, 'triangle', .16, 1); tone(t, 65, .7, 'sine', .25) },
+    crate(t, p) { hiss(t, .09, 'bandpass', 600 * p, .5, 250); run(t + .1, [72, 76, 79], .06, .18, 'triangle', .14, 1) },
+    gem(t, p) { run(t, [84, 88, 91, 96], .055, .28, 'sine', .14, p) },
+    shrine(t) { run(t, [50, 57, 62, 65], .13, 1, 'sine', .17, 1); hiss(t, 1, 'bandpass', 500, .08, 1400, null, .3) },
+    geode(t, p) { hiss(t, .1, 'bandpass', 1500 * p, .45, 500); run(t + .07, [86, 93, 89, 98], .05, .24, 'sine', .11, p) },
+    mushroom(t, p) { tone(t, 230 * p, .16, 'sine', .25, 460 * p); tone(t + .13, 310 * p, .18, 'sine', .18, 190 * p) },
+    egg(t, p) { hiss(t, .05, 'highpass', 2200, .25); tone(t + .05, 190 * p, .25, 'sawtooth', .09, 420 * p) },
+    hurt(t, p) { tone(t, 300 * p, .22, 'sawtooth', .13, 110); hiss(t, .1, 'lowpass', 1200, .25, 300) },
+    revive(t) { run(t, [55, 60, 64, 67, 72], .09, .35, 'triangle', .16, 1); hiss(t, .5, 'highpass', 1200, .1, 6000, null, .15) },
+    over(t) { run(t, [67, 63, 60, 55], .2, .5, 'triangle', .17, 1); tone(t + .75, 90, 1.1, 'sine', .3, 34) },
+    relic(t) { run(t, [69, 73, 76, 81, 85], .08, .45, 'triangle', .14, 1); tone(t, hz(45), .9, 'sine', .2) },
+    setbonus(t) { run(t, [67, 71, 74, 79], .07, .3, 'square', .055, 1); [79, 83, 86].forEach(n => tone(t + .32, hz(n), .8, 'triangle', .11)) },
+    tick(t, p) { tone(t, 1050 * p, .03, 'square', .05) },
+  };
+  const ALIAS = { dynamite: 'tnt', drill: 'tnt', arrive: 'layer' };
+
+  // Per layer: root note, scale, beats per minute, pluck wave, bass wave, pad pitch, pluck chance.
+  const MIN = [0, 3, 5, 7, 10], MAJ = [0, 2, 4, 7, 9], SUS = [0, 2, 5, 7, 10], HIR = [0, 2, 3, 7, 8], INS = [0, 1, 5, 7, 8], BLU = [0, 3, 6, 7, 10];
+  const S = [
+    [45, MIN, 84, 'triangle', 'triangle', 320, .5], [48, MAJ, 78, 'sine', 'triangle', 480, .5],
+    [43, SUS, 88, 'triangle', 'sine', 260, .45], [50, MAJ, 92, 'sine', 'sine', 900, .6],
+    [41, HIR, 72, 'triangle', 'triangle', 220, .4], [46, MAJ, 96, 'triangle', 'square', 600, .55],
+    [40, INS, 68, 'sine', 'sawtooth', 180, .32], [45, BLU, 100, 'square', 'sawtooth', 420, .5],
+    [52, SUS, 74, 'sine', 'sine', 1400, .45], [38, MIN, 104, 'sawtooth', 'sawtooth', 340, .45],
+    [47, HIR, 80, 'triangle', 'sine', 700, .5], [42, INS, 90, 'square', 'triangle', 280, .4],
+    [44, BLU, 66, 'sine', 'triangle', 160, .35], [36, HIR, 108, 'triangle', 'sawtooth', 520, .55],
+  ];
+  const LOUD = { sine: .22, triangle: .2, square: .055, sawtooth: .065 };
+  function index(k) {
+    if (typeof k === 'string' && !Number.isFinite(Number(k))) { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 9973; k = h }
+    k = Math.floor(num(k, 0)); return ((k % S.length) + S.length) % S.length;
+  }
+  // Called for each half beat. Nodes per beat: bass 2, plucks 4, heartbeat 4 or boss drums 5. At most 11.
+  function half(t, i, s, danger, boss, len) {
+    const [root, sc, , wave, bw, padHz, chance] = s, beat = i >> 1, on = !(i & 1);
+    if (on) {
+      if (beat % 4 === 0) { m.bar++; m.root = root + (m.bar % 4 === 3 ? sc[3] - 12 : m.bar % 4 === 0 ? sc[2] - 12 : 0) }
+      tone(t, hz(m.root), len * (beat % 4 === 0 ? 1.5 : .7), bw, LOUD[bw] * (beat % 2 ? 1 : 1.6), 0, mus, .015);
+      // The pad fades by itself if music() is no longer called.
+      padF.frequency.setTargetAtTime(padHz * (1 + .3 * Math.sin(m.bar * 1.3)) * (1 + danger * .6), t, 1.2);
+      padG.gain.cancelScheduledValues(t); padG.gain.setTargetAtTime(.16 + danger * .06, t, 1); padG.gain.setTargetAtTime(0, t + len * 5, .5);
+      if (boss) {
+        if (beat % 2) hiss(t, .13, 'bandpass', 1700, .5, 900, mus); else tone(t, 135, .2, 'sine', .75, 42, mus);
+      } else if (danger > .35) {
+        const v = .8 * Math.min(1, (danger - .35) / .5);
+        tone(t, 62, .13, 'sine', v, 40, mus); tone(t + Math.min(.2, len * .55), 54, .15, 'sine', v * .7, 36, mus);
+      }
+    } else if (boss) tone(t, beat % 4 === 3 ? 110 : 82, .12, 'sine', .4, 45, mus);
+    if (Math.random() < chance * (on ? .85 : .55)) {
+      m.deg = Math.max(0, Math.min(11, m.deg + Math.round(rnd(-2.4, 2.4))));
+      const f = hz(root + 24 + sc[m.deg % 5] + 12 * Math.floor(m.deg / 5));
+      const g = tone(t + rnd(0, .012), f, .55, wave, LOUD[wave] * rnd(.6, 1), 0, mus); if (g) g.connect(echo);
+    }
+  }
+  function music(layerKind, danger, boss) {
+    if (!ac || paused || muted || ac.state !== 'running') return;
+    const now = ac.currentTime; if (m.next > now + .18) return;
+    const k = index(layerKind), s = S[k]; danger = Math.max(0, Math.min(1, num(danger, 0)));
+    const len = 30 / (s[2] * (1 + danger * .18) * (boss ? 1.25 : 1));
+    if (k !== m.kind) { m.kind = k; m.step = 0; m.bar = 0; m.deg = 4; echo.delayTime.setTargetAtTime(len * 1.5, now, .1) }
+    if (m.next < now) m.next = now + .05; // first call, or the tab was asleep: never catch up in a burst
+    for (let n = 0; m.next <= now + .18 && n < 2; n++) { half(m.next, m.step, s, danger, !!boss, len); m.next += len; m.step = (m.step + 1) % 8 }
+  }
+  return {
+    unlock: safe(() => {
+      if (!ac && !build()) return false;
+      asked = Date.now();
+      if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}) }
+      return true;
+    }),
+    play: safe((name, opt) => {
+      if (muted || !ready()) return;
+      name = String(name); if (Object.hasOwn(ALIAS, name)) name = ALIAS[name];
+      if (name === 'flag' && opt && opt.on === false) name = 'unflag';
+      if (name === 'swat' && opt && opt.dead) name = 'kill';
+      if (!Object.hasOwn(FX, name)) return;
+      const t = ac.currentTime + .003, l = last[name];
+      if (l !== undefined && t - l < .03) return; // a flood of the same event is one sound
+      last[name] = t; FX[name](t, rnd(.94, 1.06), opt || {});
+    }),
+    music: safe(music),
+    pause: safe(v => { paused = !!v; if (ac) mus.gain.setTargetAtTime(paused ? 0 : MUS_VOL, ac.currentTime, .06) }),
+    mute: safe(v => { muted = !!v; if (ac) master.gain.setTargetAtTime(muted ? 0 : .7, ac.currentTime, .02) }),
+    names: Object.keys(FX),
+  };
+})();
+if (typeof module !== 'undefined') module.exports = AUDIO;
+</script>
 <script>
 // Deep Dig rules. No DOM in here, so the same file runs in the page and in node tests.
 const DeepDig = (() => {
-  const W = 9;
-  const STRATA = [
-    { id:'topsoil', name:'Topsoil', note:'Soft ground and no bugs yet.', mines:0.195, ore:.07, air:.022, bugs:0, every:99, drain:1 },
-    { id:'clay', name:'Red clay', note:'Cave bugs live here. Swat them before they lay.', mines:0.210, ore:.08, air:.022, bugs:1, every:9, drain:1 },
-    { id:'gas', name:'Gas seam', note:'Air burns 35% faster, but there are far more air pockets.', mines:0.210, ore:.07, air:.05, bugs:1, every:10, drain:1.35 },
-    { id:'crystal', name:'Crystal vein', note:'Twice the ore, and more mines around it.', mines:0.240, ore:.15, air:.022, bugs:2, every:10, drain:1 },
-    { id:'warren', name:'Bug warren', note:'The queen nests here. Three swats and she drops 15 ore.', mines:0.210, ore:.08, air:.03, bugs:3, every:6, drain:1, queen:true },
-    { id:'black', name:'Blackstone', note:'Too dark to see ore or air until your tunnel is close.', mines:0.230, ore:.11, air:.04, bugs:2, every:8, drain:1, dark:true },
-  ];
-  // kind: gear works by itself, tool is used from the belt
-  const GEAR = [
-    { id:'tank', name:'Bigger tank', text:'Hold 20 more air, and fill it now.', cost:12, max:4 },
-    { id:'filter', name:'Air filter', text:'Air runs out 10% slower.', cost:14, max:4 },
-    { id:'suit', name:'Padded suit', text:'Mines knock out 30% less air.', cost:12, max:2 },
-    { id:'fuse', name:'Fuse cutter', text:'The first mine you hit in each new layer does nothing.', cost:18, max:1 },
-    { id:'nose', name:'Ore nose', text:'Every ore vein pays 1 more.', cost:14, max:2 },
-    { id:'lungs', name:'Deep breaths', text:'Air pockets give 5 more air.', cost:12, max:3 },
-    { id:'swatter', name:'Bug jar', text:'Every bug you swat gives 4 air.', cost:10, max:2 },
-    { id:'detector', name:'Mine detector', text:'Flags 3 mines for you in each new layer.', cost:14, max:2 },
-    { id:'boots', name:'Heavy boots', text:'Bugs take twice as long to lay a mine.', cost:11, max:1 },
-    { id:'reserve', name:'Reserve bottle', text:'Run out of air once and wake up with 40.', cost:22, max:1 },
-    { id:'dynamite', name:'TNT x2', text:'Clears a 3 by 3 patch, mines and all.', cost:10, tool:'dynamite', n:2 },
-    { id:'drill', name:'Drill x2', text:'Bores 4 tiles straight down, through anything.', cost:11, tool:'drill', n:2 },
-    { id:'canary', name:'Canary seed x3', text:'The canary points out a safe tile when you ask.', cost:8, tool:'canary', n:3 },
-    { id:'spray', name:'Bug spray', text:'Clears every bug and keeps them away for 25 seconds.', cost:7, tool:'spray', n:1 },
-  ];
-  const BLAST = 16, POCKET = 12, LAYER_AIR = 30;
+  const node = typeof module !== 'undefined', W = 9;
+  const { LAYERS, TILES } = node ? require('./layers.js') : LAYERDATA;
+  const { GEAR, SETS } = node ? require('./gear.js') : GEARDATA;
+  const BUGS = node ? require('./bugs.js') : BUGDATA;
+  const MT = node ? require('./meta.js') : META;
+  const JOBL = node ? require('./jobs.js') : JOBS;
+  const GEARBY = Object.fromEntries(GEAR.map(x => [x.id, x]));
+  const BOTTLE = { id: 'air', name: 'Air bottle', text: 'Breathe in 30 air right now.', cost: 6, rarity: 'common', tags: ['air'] };
+  const GROW = L => Math.pow(1.18, L) * Math.pow(1.01, L * L); // how much faster air runs out in layer L
 
   function rnd(s) { // mulberry32 with its state kept in s, so a saved game carries on identically
     s.rng = (s.rng + 0x6D2B79F5) | 0;
@@ -133,16 +1408,18 @@ const DeepDig = (() => {
   // The shaft is one grid that only ever grows. A layer is a run of rows added to the bottom of it, starting
   // with a timbered row that holds no mines.
   function addLayer(s) {
-    const g = s.g, i = g.layers.length, kind = i % STRATA.length, def = STRATA[kind], lap = Math.floor(i / STRATA.length);
-    const h = 14 + Math.min(i, 13) * 2, dens = Math.min(.27, def.mines + lap * .02), start = g.h;
+    const g = s.g, i = g.layers.length, kind = i % LAYERS.length, def = LAYERS[kind], lap = Math.floor(i / LAYERS.length);
+    const h = 14 + Math.min(i, 13) * 2, dens = Math.min(.28, def.mines + lap * .02), start = g.h;
     g.layers.push({ start, kind, lap }); g.h += h;
     for (let k = 0; k < h; k++) for (let c = 0; c < W; c++) {
-      const t = { r: start + k, c, k: kind, beam: !k, mine: false, open: false, flag: false, loot: null, tip: false, fresh: 0, boom: false };
+      const t = { r: start + k, c, k: kind, beam: !k, mine: false, open: false, flag: false, loot: null, tip: false, fresh: 0, boom: false, hard: 0 };
       if (k > 0) {
-        const x = rnd(s);
-        if (x < def.ore) t.loot = 'ore';
-        else if (x < def.ore + def.air) t.loot = 'air';
-        else if (rnd(s) < dens && !(k <= 2 && c >= 3 && c <= 5)) t.mine = true;
+        let x = rnd(s);
+        for (const id in def.loot) { if (x < def.loot[id]) { t.loot = id; break; } x -= def.loot[id]; }
+        if (!t.loot) {
+          if (rnd(s) < dens && !(k <= 2 && c >= 3 && c <= 5)) t.mine = true;
+          if (def.hard && k > 2 && rnd(s) < def.hard) t.hard = 1;
+        }
       }
       g.t.push(t);
     }
@@ -151,8 +1428,9 @@ const DeepDig = (() => {
   // Ore and air pockets are always safe. In dark rock they only show close to the tunnel.
   function seen(g, t) {
     if (!t.loot || t.open) return false;
-    if (!STRATA[t.k].dark) return true;
-    for (let y = t.r - 2; y <= t.r + 2; y++) for (let x = t.c - 2; x <= t.c + 2; x++) { const q = at(g, y, x); if (q && q.open) return true; }
+    if (!LAYERS[t.k].dark) return true;
+    const L = g.lamp || 2;
+    for (let y = t.r - L; y <= t.r + L; y++) for (let x = t.c - L; x <= t.c + L; x++) { const q = at(g, y, x); if (q && q.open) return true; }
     return false;
   }
 
@@ -210,218 +1488,277 @@ const DeepDig = (() => {
     return { safe, mines };
   }
 
-  function create(seed) {
-    const s = { rng: seed | 0, W, phase: 'ready', air: 110, cap: 110, ore: 0, oreAll: 0, depth: 0, layer: 0, laid: 0, paid: 0, time: 0,
-      gear: {}, tools: { dynamite: 1, drill: 0, canary: 1, spray: 0 }, bugs: [], nextBug: 6, quiet: 0, bugId: 1,
-      swats: 0, hits: 0, fuse: false, stuck: 0, offers: [], miner: { r: 0, c: 4 }, cause: '', g: { h: 0, t: [], layers: [] } };
+  function create(seed, o = {}) {
+    const s = { rng: seed | 0, W, phase: 'ready', air: 110, cap: 110, ore: o.startOre || 0, oreAll: 0, depth: 0, layer: 0, laid: 0, paid: 0, time: 0,
+      gear: {}, tools: { dynamite: 1, canary: 1 }, bugs: [], nextBug: 6, quiet: 0, bugId: 1, v: {},
+      swats: 0, hits: 0, bosses: 0, flagsRight: 0, relicsFound: 0, stuck: 0, offers: [], miner: { r: 0, c: 4 }, cause: '',
+      minerId: o.minerId || MT.MINERS[0].id, perks: o.perks || [], daily: !!o.daily, g: { h: 0, t: [], layers: [], lamp: 2 } };
     addLayer(s); addLayer(s);
-    return wrap(s);
+    const m = MT.MINERS.find(m => m.id === s.minerId) || MT.MINERS[0];
+    for (const kit of [m.tools || {}, o.startTools || {}]) for (const k in kit) s.tools[k] = (s.tools[k] || 0) + kit[k];
+    for (const k in m.gear || {}) s.gear[k] = m.gear[k];
+    const G = wrap(s); s.air = s.cap; return G;
   }
 
   function wrap(s) {
-    let ev = [];
-    const emit = (t, o) => ev.push({ t, ...o });
+    let ev = [], deep = 0, dirty = false;
+    const g = s.g, G = { s };
+    const emit = (t, o) => { ev.push({ ...o, t }); };
     const own = id => s.gear[id] || 0;
-    const here = () => s.g.layers[s.layer];
-    const def = () => STRATA[here().kind];
-    const drain = () => def().drain * Math.pow(1.15, s.layer) * Math.pow(.9, own('filter'));
-    const blast = () => Math.round((BLAST + s.layer) * Math.pow(.7, own('suit')));
+    const here = () => g.layers[s.layer], def = () => LAYERS[here().kind];
+    const miner = MT.MINERS.find(m => m.id === s.minerId) || MT.MINERS[0];
+    const tagged = tag => Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id] && (GEARBY[id].tags || []).includes(tag)).length;
+    const sets = () => SETS.filter(x => tagged(x.tag) >= x.need);
+    // Everything that can change a number or react to an event: the layer, the miner, permanent upgrades, gear and sets.
+    let list = null, listFor = -1;
+    function sources() {
+      if (list && listFor === s.layer) return list;
+      list = [[def(), 1], [miner, 1], ...s.perks.map(p => [MT.PERKS.find(q => q.id === p.id) || {}, p.n]),
+        ...Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id]).map(id => [GEARBY[id], s.gear[id]]), ...sets().map(x => [x, 1])];
+      listFor = s.layer; return list;
+    }
+    const BASE = { drain: 1, cap: 110, pocket: 12, oreGain: 1, price: 1, layerAir: 30, flagPay: 1, offers: 4, luck: 0, layTime: 3.4, bugEvery: 1, swatDamage: 1, swatOre: 0, lamp: 2 };
+    function stat(k) {
+      let v = k === 'blast' ? 16 + s.layer : BASE[k];
+      for (const [x, n] of sources()) if (x.mod && x.mod[k]) v = x.mod[k](v, n, G);
+      return v;
+    }
+    // One optional side job per layer. It pays the moment it is done, and nothing is lost by ignoring it.
+    function work(k, a) {
+      const j = s.job, d = j && JOBL.find(x => x.id === j.id); if (!d || j.done || j.failed || !d.on[k]) return;
+      d.on[k](G, a, j); if (j.failed || j.n < d.goal) return;
+      j.done = true; s.jobs = (s.jobs || 0) + 1; const w = d.reward, got = [];
+      if (w.ore) { gain(w.ore); got.push('+' + w.ore + ' ore'); }
+      if (w.air) { breathe(w.air); got.push('+' + w.air + ' air'); }
+      emit('job', { r: s.miner.r, c: s.miner.c, text: d.text }); say('Job done', got.length ? got.join(' and ') : 'You earned new gear.');
+      if (w.gear) give(rollGear(w.gear));
+    }
+    function newJob() {
+      const pool = JOBL.filter(d => s.layer >= d.min && (!s.job || d.id !== s.job.id) && (!d.can || d.can(G)));
+      s.job = pool.length ? { id: pick(s, pool).id, n: 0, failed: false } : null;
+    }
+    const jobInfo = () => { const d = s.job && JOBL.find(x => x.id === s.job.id); return d ? { ...s.job, text: d.text, goal: d.goal, reward: d.reward } : null; };
+    function hook(k, a) {
+      if (k !== 'layer' && k !== 'dying') work(k, a);
+      if (deep > 5 && k !== 'dying') return false; // gear that sets off other gear stops after a few links
+      deep++; let hit = false;
+      for (const [x, n] of [...sources()]) if (x.on && x.on[k]) { hit = x.on[k](G, a, n) === true || hit; if (hit && k === 'dying') break; }
+      deep--; return hit;
+    }
+    function changed() {
+      list = null; s.cap = Math.max(20, Math.round(stat('cap'))); s.air = Math.min(s.air, s.cap); g.lamp = Math.round(stat('lamp'));
+      s.v.sets = s.v.sets || []; for (const x of sets()) if (!s.v.sets.includes(x.id)) { s.v.sets.push(x.id); emit('setbonus', { r: s.miner.r, c: s.miner.c }); say(x.name, x.text); }
+    }
+    const say = (title, text) => emit('say', { title, text });
+    const pop = (r, c, text, color) => emit('pop', { r, c, text, color });
     const breathe = n => { s.air = Math.min(s.cap, s.air + n); };
+    const gain = (n, r = s.miner.r, c = s.miner.c) => { n = Math.max(0, Math.round(n)); if (!n) return; s.ore += n; s.oreAll += n; emit('ore', { r, c, n }); };
+    function hurt(n, cause) { if (s.phase !== 'dig') return; s.air -= n; s.cause = cause || 'your air ran out'; if (s.air <= 0) out(); }
+    function out() {
+      if (hook('dying')) { s.air = Math.max(1, s.air); changed(); emit('revive', {}); return; }
+      s.air = 0; s.phase = 'over'; emit('over', {});
+    }
 
     function openOne(t) {
-      t.open = true; t.flag = false; t.tip = false; t.fresh = 0;
-      if (t.r) s.depth = Math.max(s.depth, t.r);
-      if (t.loot === 'ore') { const n = 1 + own('nose') + Math.floor(s.layer / 4); s.ore += n; s.oreAll += n; emit('ore', { r: t.r, c: t.c, n }); }
-      if (t.loot === 'air') { const n = POCKET + 5 * own('lungs'); breathe(n); emit('air', { r: t.r, c: t.c, n }); }
-      t.loot = null;
+      if (t.open) return;
+      t.open = true; t.flag = false; t.tip = false; t.fresh = 0; t.hard = 0;
+      if (!t.beam) s.depth = Math.max(s.depth, t.r);
+      const id = t.loot; t.loot = null; t.was = id;
+      hook('open', t);
+      if (id) { TILES[id].open(G, t); if (id !== 'ore' && id !== 'air') emit('loot', { r: t.r, c: t.c, id }); hook('loot', t); }
     }
+    const lowest = () => { for (let i = g.t.length - 1; i > 0; i--) if (g.t[i].open) return g.t[i].r; return 0; };
     // Zeros open their neighbours. Also run after a mine disappears, since that can turn a number into a zero.
     function settle() {
-      const q = s.g.t.filter(t => t.open && count(s.g, t) === 0);
+      const q = g.t.slice(Math.max(0, lowest() - 60) * W).filter(t => t.open && count(g, t) === 0);
       while (q.length) {
         const t = q.pop();
-        for (const n of near(s.g, t.r, t.c)) if (!n.open && !n.flag && !n.mine) { openOne(n); if (count(s.g, n) === 0) q.push(n); }
+        for (const n of near(g, t.r, t.c)) if (!n.open && !n.flag && !n.mine) { openOne(n); if (count(g, n) === 0) q.push(n); }
       }
     }
     function after() {
-      settle(); s.stuck = 0;
+      dirty = false; settle(); s.stuck = 0;
       // Break through to the next timbered row and the dig simply carries on into the next layer.
       while (s.phase === 'dig') {
-        const n = s.g.layers[s.layer + 1].start;
-        if (!s.g.t.slice((n - 1) * W, (n + 1) * W).some(t => t.open)) break;
+        const n = g.layers[s.layer + 1].start;
+        if (!g.t.slice((n - 1) * W, (n + 1) * W).some(t => t.open)) break;
         arrive(n);
       }
     }
     function arrive(n) {
-      const fl = s.g.t.slice(s.paid * W, n * W).filter(t => t.flag), good = fl.filter(t => t.mine).length, bad = fl.length - good;
-      const pay = Math.max(0, good - bad * 2); s.ore += pay; s.oreAll += pay; s.paid = n;
-      breathe(LAYER_AIR); s.layer++; addLayer(s); emit('arrive', { r: n, c: 4, good, bad, pay }); begin(n); settle();
+      const fl = g.t.slice(s.paid * W, n * W).filter(t => t.flag), good = fl.filter(t => t.mine).length, bad = fl.length - good;
+      const pay = Math.max(0, Math.round(good * stat('flagPay')) - bad * 2), air = Math.round(stat('layerAir'));
+      s.ore += pay; s.oreAll += pay; s.paid = n; s.flagsRight += good;
+      work('layer', { good, bad, pay });
+      breathe(air); s.layer++; addLayer(s); list = null; emit('arrive', { r: n, c: 4, good, bad, pay, air }); begin(n, { good, bad, pay }); settle();
     }
-    function boom(t) {
-      t.mine = false; t.boom = true; openOne(t); s.hits++; 
-      if (own('fuse') && s.fuse) { s.fuse = false; emit('dud', { r: t.r, c: t.c }); return; }
-      const n = blast(); s.air -= n; s.cause = 'a mine took the last of your air';
-      emit('boom', { r: t.r, c: t.c, n });
-      if (s.air <= 0) out();
+    function begin(row, info) {
+      s.laid = 0; s.nextBug = def().every * .7; s.stuck = 0; changed(); stock();
+      for (let c = 0; c < W; c++) openOne(g.t[row * W + c]);
+      hook('layer', info || { good: 0, bad: 0, pay: 0 });
+      newJob();
+      if (def().boss) spawn(def().boss, row);
     }
-    function out() {
-      if (own('reserve')) { s.gear.reserve = 0; s.used = true; s.air = 40; emit('revive', {}); return; }
-      s.air = 0; s.phase = 'over'; emit('over', {});
+    function detonate(t) {
+      if (!t.mine || t.open) return;
+      t.mine = false; t.boom = true; openOne(t); s.hits++;
+      if (hook('blast', t)) { emit('dud', { r: t.r, c: t.c }); return; }
+      const n = Math.max(1, Math.round(stat('blast')));
+      emit('boom', { r: t.r, c: t.c, n }); hurt(n, 'a mine took the last of your air');
     }
-    function hit(t) { if (t.mine) boom(t); else openOne(t); }
+    function clear(t) { if (!t || t.open) return; t.mine = false; t.flag = false; openOne(t); dirty = true; }
+    function unMine(t) { if (t && t.mine) { t.mine = false; dirty = true; s.stuck = 0; } }
 
     function dig(r, c) {
-      const t = at(s.g, r, c);
+      const t = at(g, r, c);
       if (s.phase !== 'dig' || !t) return false;
       if (t.open) return chord(t);
-      if (t.flag || !reach(s.g, t)) { emit('no', { r, c }); return false; }
+      if (t.flag || !reach(g, t)) { emit('no', { r, c }); return false; }
       for (const b of s.bugs) if (b.lay && b.lay.r === r && b.lay.c === c) { b.lay = null; b.wait = 3; }
-      s.idle = false; s.miner = { r, c }; emit('dig', { r, c }); hit(t); after(); return true;
+      s.idle = false; s.miner = { r, c }; emit('dig', { r, c });
+      if (t.hard > 0 && !t.mine) { t.hard--; t.cracked = true; emit('crack', { r, c }); return true; }
+      if (t.mine) detonate(t); else openOne(t);
+      hook('dig', t); after(); return true;
     }
     function chord(t) {
-      const ns = near(s.g, t.r, t.c), n = count(s.g, t), shut = ns.filter(q => !q.open && !q.flag);
-      if (!n || !shut.length || ns.filter(q => q.flag).length !== n) { s.miner = { r: t.r, c: t.c }; return false; }
-      s.miner = { r: t.r, c: t.c }; emit('dig', { r: t.r, c: t.c });
-      for (const q of shut) if (s.phase === 'dig') hit(q);
+      const ns = near(g, t.r, t.c), n = count(g, t), shut = ns.filter(q => !q.open && !q.flag);
+      s.miner = { r: t.r, c: t.c };
+      if (!n || !shut.length || ns.filter(q => q.flag).length !== n) return false;
+      s.idle = false; emit('dig', { r: t.r, c: t.c });
+      for (const q of shut) if (s.phase === 'dig' && !q.open && !q.flag) { if (q.mine) detonate(q); else openOne(q); hook('dig', q); }
       after(); return true;
     }
     function flag(r, c) {
-      const t = at(s.g, r, c);
+      const t = at(g, r, c);
       if (s.phase !== 'dig' || !t || t.open) return false;
-      t.flag = !t.flag; emit('flag', { r, c, on: t.flag }); return true;
+      t.flag = !t.flag; if (!t.flag) dirty = true; emit('flag', { r, c, on: t.flag }); hook('flag', t); return true;
+    }
+    function kill(b) {
+      if (!s.bugs.includes(b)) return;
+      const d = BUGS[b.kind]; s.bugs = s.bugs.filter(q => q !== b); s.swats++;
+      gain((b.ore ?? d.ore) + stat('swatOre'), b.r, b.c); emit('kill', { r: b.r, c: b.c, kind: b.kind });
+      if (d.boss) { s.bosses++; const id = rollGear('rare'); say(d.name + ' beaten', 'It was guarding a relic. You take it.'); give(id); }
+      hook('kill', b); changed(); // some gear grows with kills
     }
     function swat(id) {
       const b = s.bugs.find(b => b.id === id);
       if (s.phase !== 'dig' || !b) return false;
-      s.miner = { r: b.r, c: b.c }; b.hp--; b.lay = null; b.wait = 1.6;
-      emit('swat', { r: b.r, c: b.c, dead: b.hp <= 0 });
-      if (b.hp <= 0) {
-        s.bugs = s.bugs.filter(q => q !== b); s.swats++;
-        const n = b.kind === 'queen' ? 15 : 1; s.ore += n; s.oreAll += n; emit('ore', { r: b.r, c: b.c, n });
-        if (own('swatter')) breathe(4 * own('swatter'));
-      }
-      return true;
+      s.miner = { r: b.r, c: b.c };
+      if (b.shut) { emit('clang', { r: b.r, c: b.c }); return true; }
+      b.hp -= stat('swatDamage'); b.lay = null; b.chew = null; b.fuse = null; b.wait = Math.max(1, b.wait);
+      emit('swat', { r: b.r, c: b.c, dead: b.hp <= 0, boss: BUGS[b.kind].boss });
+      if (b.hp <= 0) kill(b);
+      hook('swat', b); if (dirty) after(); return true;
     }
     function use(id, r, c) {
-      if (s.phase !== 'dig' || !s.tools[id]) return false;
-      if (id === 'dynamite' || id === 'drill') {
-        const t = at(s.g, r, c);
-        if (!t || !(t.open || reach(s.g, t))) { emit('no', { r, c }); return false; }
-        const area = id === 'dynamite' ? [t, ...near(s.g, r, c)] : [0, 1, 2, 3].map(d => at(s.g, r + d, c)).filter(Boolean);
-        s.idle = false; s.tools[id]--; emit(id, { r, c });
-        s.bugs = s.bugs.filter(b => !area.some(q => q.r === b.r && q.c === b.c) || (s.swats++, false));
-        for (const q of area) if (!q.open) { q.mine = false; openOne(q); }
-        const last = area.reduce((a, q) => q.r > a.r ? q : a); s.miner = { r: last.r, c }; after(); return true;
-      }
-      if (id === 'canary') { if (!point()) return false; s.tools.canary--; return true; }
-      if (id === 'spray') { s.tools.spray--; s.bugs = []; s.quiet = 25; emit('spray', {}); return true; }
-      return false;
+      const x = GEARBY[id]; if (s.phase !== 'dig' || !s.tools[id] || !x || !x.use) return false;
+      const t = r == null ? null : at(g, r, c); if (x.aim && !t) return false;
+      s.idle = false;
+      if (!x.use(G, t)) { if (t) emit('no', { r, c }); return false; }
+      s.tools[id]--; if (t && t.open) s.miner = { r, c };
+      hook('tool', id); after(); return true;
     }
     // Nobody is ever forced to guess: with nothing provable near the bottom, the canary marks a safe tile for free.
-    const lowest = () => s.g.t.reduce((m, t) => t.open ? Math.max(m, t.r) : m, 0);
     function point() {
-      const known = prove(s.g, lowest() - 30).safe;
-      const front = s.g.t.filter(t => reach(s.g, t) && !t.tip).sort((a, b) => b.r - a.r);
+      const low = lowest(), known = prove(g, low - 30).safe;
+      const front = g.t.slice(Math.max(0, low - 60) * W).filter(t => reach(g, t) && !t.tip).sort((a, b) => b.r - a.r);
       let t = front.find(t => !t.mine && !t.flag && !known.has(t.r * W + t.c)) || front.find(t => !t.mine);
-      if (!t) { t = front[0]; if (!t) return false; t.mine = false; }
+      if (!t) { t = front[0]; if (!t) return false; t.mine = false; dirty = true; }
       t.flag = false; t.tip = true; emit('tip', { r: t.r, c: t.c }); return true;
     }
     function hasMove() {
-      const { safe } = prove(s.g, lowest() - 30), low = lowest() - 4;
-      return s.g.t.some(t => t.r >= low && safe.has(t.r * W + t.c) && reach(s.g, t));
+      const low = lowest(), { safe } = prove(g, low - 30);
+      return g.t.slice(Math.max(0, low - 4) * W).some(t => safe.has(t.r * W + t.c) && reach(g, t));
     }
 
-    function stock() {
-      const pool = GEAR.filter(x => x.tool || own(x.id) < x.max && !(x.id === 'reserve' && s.used)), gearLeft = pool.some(x => !x.tool), o = [];
-      while (o.length < 4) { const x = pick(s, pool); if (!o.some(q => q.id === x.id) && !(gearLeft && o.length === 3 && o.every(q => GEAR.find(z => z.id === q.id).tool) && x.tool)) o.push({ id: x.id, sold: false }); }
-      s.offers = [{ id: 'air', sold: false }, ...o];
+    // ---- gear
+    const free = x => x.tool || (own(x.id) < (x.max || 1) && !(x.id === 'reserve' && s.used));
+    function rollGear(rarity) {
+      const luck = stat('luck') + Math.min(.3, s.layer * .03);
+      const want = rarity || (z => z < .02 + luck * .12 ? 'legendary' : z < .12 + luck * .4 ? 'rare' : z < .42 + luck * .4 ? 'uncommon' : 'common')(rnd(s));
+      const pool = GEAR.filter(x => x.rarity === want && free(x));
+      if (pool.length) return pick(s, pool).id;
+      return want === 'cursed' ? rollGear('rare') : 'canary';
     }
-    const item = id => id === 'air' ? { id, name: 'Air bottle', text: 'Breathe in 30 air right now.', cost: 6 } : GEAR.find(x => x.id === id);
-    const price = id => { const x = item(id); return x.cost + (x.max ? own(id) * 6 : 0) + s.layer * (id === 'air' ? 1 : 0); };
+    function own1(id) { const x = GEARBY[id]; if (x.tool) s.tools[id] = (s.tools[id] || 0) + (x.uses || 1); else s.gear[id] = Math.min(x.max || 1, own(id) + 1); s.relicsFound += x.tool ? 0 : 1; changed(); hook('got', id); }
+    function give(id) { if (!GEARBY[id]) return; own1(id); emit('relic', { r: s.miner.r, c: s.miner.c, id }); }
+    function stock() {
+      const keep = s.offers.filter(o => o.free && !o.sold), n = Math.max(1, Math.round(stat('offers'))), o = [];
+      for (let i = 0; i < 60 && o.length < n; i++) { const id = rollGear(); if (!o.some(q => q.id === id)) o.push({ id, sold: false }); }
+      s.offers = [{ id: 'air', sold: false }, ...o, ...keep];
+    }
+    const item = id => id === 'air' ? BOTTLE : GEARBY[id];
+    const price = (id, isFree) => { if (isFree) return 0; const x = item(id); return Math.max(1, Math.round((x.cost * (1 + (x.tool ? 0 : own(id) * .4) + s.layer * .12)) * stat('price'))); };
     function buy(k) {
       const o = s.offers[k];
-      if (s.phase !== 'dig' || !o || o.sold || s.ore < price(o.id)) return false;
-      s.ore -= price(o.id); o.sold = true; const x = item(o.id);
-      if (o.id === 'air') breathe(30);
-      else if (x.tool) s.tools[x.tool] += x.n;
-      else { s.gear[o.id] = own(o.id) + 1; if (o.id === 'tank') { s.cap += 20; s.air = s.cap; } }
-      emit('buy', {}); return true;
+      if (s.phase !== 'dig' || !o || o.sold || s.ore < price(o.id, o.free) || (o.id !== 'air' && !free(GEARBY[o.id]))) return false;
+      s.ore -= price(o.id, o.free); o.sold = true;
+      if (o.id === 'air') { breathe(30); hook('buy', 'air'); } else { own1(o.id); hook('buy', o.id); }
+      emit('buy', { r: s.miner.r, c: s.miner.c }); return true;
     }
     function reroll() { if (s.phase !== 'dig' || s.ore < 3) return false; s.ore -= 3; const a = s.offers[0]; stock(); s.offers[0] = a; return true; }
-    function begin(row) {
-      s.fuse = !!own('fuse'); s.laid = 0; s.nextBug = def().every * .7; s.stuck = 0; stock();
-      for (let c = 0; c < W; c++) openOne(s.g.t[row * W + c]);
-      let k = 3 * own('detector');
-      for (const t of s.g.t.slice((row + 2) * W)) if (k && t.mine) { t.flag = true; k--; }
-      if (def().queen) spawn('queen', row);
-    }
     function start() { if (s.phase !== 'ready') return; s.phase = 'dig'; s.idle = true; begin(0); settle(); emit('layer', {}); }
 
-    // ---- bugs: walk the tunnel, pick a wall tile, shake it for a while, then leave a mine in it
-    function spots(b) {
-      const low = lowest();
-      return near(s.g, b.r, b.c).filter(t => !t.open && !t.mine && !t.flag && !t.loot && !t.tip && t.r >= low - 5
-        && near(s.g, t.r, t.c).every(q => !q.open || count(s.g, q) < 5)
-        && !s.bugs.some(o => o.lay && o.lay.r === t.r && o.lay.c === t.c));
-    }
+    // ---- bugs: what each kind does lives in bugs.js, what they may do to the rock lives here
+    const plain = t => !t.open && !t.mine && !t.flag && !t.loot && !t.tip && !t.beam && near(g, t.r, t.c).every(q => !q.open || count(g, q) < 5);
+    const canLay = b => s.laid >= 5 + s.layer ? [] : near(g, b.r, b.c).filter(t => plain(t) && t.r >= lowest() - 5 && !s.bugs.some(o => o !== b && o.lay && o.lay.r === t.r && o.lay.c === t.c));
+    function setMine(t) { if (!t || !plain(t) || s.laid >= 5 + s.layer) return false; t.mine = true; s.laid++; s.stuck = 0; hook('laid', t); return true; }
     function spawn(kind, row) {
-      const open = s.g.t.filter(t => t.open && Math.abs(t.r - s.miner.r) + Math.abs(t.c - s.miner.c) > 2 && !s.bugs.some(b => b.r === t.r && b.c === t.c));
+      const d = BUGS[kind], low = lowest(), mid = row ?? low, open = g.t.slice(Math.max(0, mid - 6) * W, (mid + 7) * W).filter(t => t.open && !s.bugs.some(b => b.r === t.r && b.c === t.c));
       if (!open.length) return;
-      const low = lowest(), close = open.filter(t => t.r >= low - 6), t = row != null ? s.g.t[row * W + (s.miner.c < 4 ? 7 : 1)] : pick(s, close.length ? close : open);
-      const b = { id: s.bugId++, kind, r: t.r, c: t.c, pr: t.r, pc: t.c, hp: kind === 'queen' ? 3 : 1, wait: 1.2, lay: null, left: 0, laid: 0 };
-      s.bugs.push(b); emit('bug', { r: b.r, c: b.c, kind });
+      const far = open.filter(t => Math.abs(t.r - s.miner.r) + Math.abs(t.c - s.miner.c) > 2 && (row == null || Math.abs(t.r - row) < 3)), t = pick(s, far.length ? far : open);
+      const b = { id: s.bugId++, kind, r: t.r, c: t.c, pr: t.r, pc: t.c, hp: d.hp, max: d.hp, wait: 1.2, lay: null, left: 0, full: 1, laid: 0 };
+      s.bugs.push(b); emit('bug', { r: b.r, c: b.c, kind }); return b;
     }
-    function moveBug(b, dt) {
-      if (b.lay) {
-        b.left -= dt; if (b.left > 0) return;
-        const t = at(s.g, b.lay.r, b.lay.c); b.lay = null; b.wait = 2.5;
-        if (t.open || t.flag || t.tip || t.mine) return;
-        t.mine = true; t.fresh = 4; b.laid++; s.laid++; s.stuck = 0; emit('laid', { r: t.r, c: t.c });
-        if (b.laid >= 3 && b.kind !== 'queen') { s.bugs = s.bugs.filter(q => q !== b); emit('gone', { r: b.r, c: b.c }); }
-        return;
-      }
-      b.wait -= dt; if (b.wait > 0) return;
-      const cap = 5 + s.layer, sp = s.laid < cap ? spots(b) : [];
-      if (sp.length && rnd(s) < .45) { const t = pick(s, sp); b.lay = { r: t.r, c: t.c }; b.full = b.left = 3.4 * (own('boots') ? 2 : 1); emit('laying', { r: t.r, c: t.c }); return; }
-      const go = near(s.g, b.r, b.c).filter(t => t.open && !s.bugs.some(o => o.r === t.r && o.c === t.c));
-      const low = lowest(), down = go.filter(t => t.r > b.r && b.r < low - 3), t = go.length && pick(s, down.length ? down : go);
-      b.pr = b.r; b.pc = b.c; if (t) { b.r = t.r; b.c = t.c; } b.wait = .55;
+    function newKind() {
+      const k = def().kinds || { layer: 1 }; let z = rnd(s) * Object.values(k).reduce((a, b) => a + b, 0);
+      for (const id in k) if ((z -= k[id]) < 0) return id;
+      return 'layer';
     }
 
     function tick(dt) {
       if (s.phase !== 'dig' || s.idle) return; // the clock waits for the first dig
-      s.time += dt; s.air -= drain() * dt;
-      for (const t of s.g.t) if (t.fresh > 0) t.fresh = Math.max(0, t.fresh - dt);
-      if (s.air <= 0) { s.cause = 'your air ran out'; out(); if (s.phase !== 'dig') return; }
+      s.time += dt;
+      if (s.v.spring > 0) { s.v.spring -= dt; breathe(2 * dt); }
+      if (s.v.freeze > 0) s.v.freeze -= dt;
+      else hurt((def().drain || 1) * stat('drain') * GROW(s.layer) * dt, 'your air ran out');
+      if (s.phase !== 'dig') return;
+      for (const t of g.t.slice(Math.max(0, lowest() - 20) * W)) if (t.fresh > 0) t.fresh = Math.max(0, t.fresh - dt);
       if (s.quiet > 0) s.quiet -= dt;
       else if (def().bugs) {
         s.nextBug -= dt;
-        if (s.nextBug <= 0) { s.nextBug = def().every; if (s.bugs.length < def().bugs + here().lap) spawn('layer'); }
+        if (s.nextBug <= 0) { s.nextBug = def().every * stat('bugEvery'); if (s.bugs.length < def().bugs + here().lap) spawn(newKind()); }
       }
-      for (const b of [...s.bugs]) moveBug(b, dt);
+      if (s.v.dim) s.v.dim = 0; // every living moth sets this again below
+      for (const b of [...s.bugs]) if (s.phase === 'dig' && s.bugs.includes(b)) BUGS[b.kind].act(G, b, dt);
+      if (ev.some(e => e.t === 'chewed')) dirty = true;
+      if (s.phase === 'dig') hook('tick', dt);
+      if (dirty && s.phase === 'dig') after();
       // Checked once per change, a moment after it, so the canary arrives as help and not as a spoiler.
-      if (s.stuck >= 0) { s.stuck += dt; if (s.stuck > 1) { if (!hasMove()) point(); s.stuck = -1; } }
+      if (s.phase === 'dig' && s.stuck >= 0) { s.stuck += dt; if (s.stuck > 1) { if (!hasMove()) point(); s.stuck = -1; } }
     }
-    return { s, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, drain, blast, def,
-      events() { const e = ev; ev = []; return e; } };
+    Object.assign(G, { job: jobInfo, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, def, stat, emit, say, pop, breathe, hurt, gain, clear, settle, detonate, setMine, unMine, spawn, kill, canLay, give, rollGear, sets, miner,
+      tip: point, low: lowest, rnd: () => rnd(s), pick: a => pick(s, a), at: (r, c) => at(g, r, c), near: t => near(g, t.r, t.c), count: t => count(g, t), reach: t => reach(g, t),
+      events() { const e = ev; ev = []; return e; } });
+    changed(); return G;
   }
-  return { W, STRATA, GEAR, create, wrap, prove, count, near, reach, seen, at };
+  return { W, LAYERS, TILES, GEAR, BUGS, create, wrap, prove, count, near, reach, seen, at };
 })();
 if (typeof module !== 'undefined') module.exports = DeepDig;
-
 </script>
+
 <script>
 {
 const $=i=>document.getElementById(i),W=9,cv=$('cv'),x=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // rock, lit edge, shade, side wall
-const PAL=[['#9a643b','#bd8452','#6d4227','#573320'],['#c4583c','#e07d58','#8f3826','#6e2a20'],['#a9973c','#cdbc5c','#776a24','#574d1b'],['#9355ad','#b87ed0','#66367c','#4a2559'],['#c86478','#e58d9b','#933f54','#6d2c3f'],['#566379','#76859d','#3a4456','#29303f']];
+const PAL=DeepDig.LAYERS.map(l=>l.pal);
 const NUM=['','#8fd0ff','#8df0a0','#ffb199','#d9b3ff','#ffd966','#7ff0e4','#ffffff','#ffc0dc'];
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)$('how').querySelectorAll('li').forEach(l=>l.textContent=l.textContent.replace('Click to dig, right-click or hold','Tap to dig, hold').replace('Click','Tap'));
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-let G,s,vw=0,vh=0,cell=40,ox=0,top0=70,bot0=76,cam=-6,camTo=-6,hold=0,mode='dig',paused=false,muted=store.get('deepdig-mute')==='1',cur=null,parts=[],pops=[],shake=0,flash=0,miner={x:4,y:0},bugPos={},last=0,sayT=0,offer='',best=+store.get('deepdig-best')||0,clock=0;
+let G,s,vw=0,vh=0,cell=40,ox=0,top0=100,bot0=76,cam=-6,camTo=-6,hold=0,mode='dig',paused=false,muted=store.get('deepdig-mute')==='1',cur=null,parts=[],pops=[],shake=0,flash=0,miner={x:4,y:0},bugPos={},last=0,sayT=0,offer='',best=+store.get('deepdig-best')||0,clock=0;
 
 // ---- sound
-let ac;function beep(f,d=.08,type='triangle',v=.12,to){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch{}}
+const snd=(n,o)=>{if(!muted)AUDIO.play(n,o)};
 
 // ---- layout
 function size(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;x.setTransform(d,0,0,d,0,0);cell=Math.floor(Math.min(54,(vw-16)/W));ox=Math.round((vw-cell*W)/2);aim(true)}
@@ -439,35 +1776,10 @@ const h2=(a,b)=>{let n=Math.imul(a*374761+b*668265+13,1274126177);n^=n>>>13;retu
 const box=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
 const dot=(a,b,r,f)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill()};
 const poly=(p,f)=>{x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=f;x.fill()};
-function rock(t,px,py,near){
-  const [m,l,d]=PAL[t.k],w=h2(t.r,t.c),z=cell;
-  x.fillStyle=d;x.fillRect(px,py,z,z);
-  box(px+1,py+1,z-2,z-4,z*.16);x.fillStyle=m;x.fill();
-  box(px+1,py+1,z-2,z*.16,z*.1);x.fillStyle=l;x.fill();
-  x.fillStyle=d;for(let k=0;k<3;k++){const a=h2(t.r*7+k,t.c*3),b=h2(t.c*5+k,t.r*11);box(px+z*(.15+a*.6),py+z*(.3+b*.45),z*(.07+w*.08),z*.06,2);x.fill()}
-  if(!near){x.fillStyle='#160b1466';x.fillRect(px,py,z,z)}
-}
-function ore(a,b,z){poly([[a-z*.26,b+z*.1],[a-z*.1,b-z*.22],[a+z*.04,b+z*.12]],'#1fae93');poly([[a-z*.05,b+z*.18],[a+z*.12,b-z*.26],[a+z*.27,b+z*.14]],'#3fe6c4');poly([[a+z*.06,b+z*.04],[a+z*.12,b-z*.26],[a+z*.15,b+z*.08]],'#d2fff4')}
-function bubble(a,b,z){const y=b+Math.sin(clock*2+a)*z*.03;for(const [p,q,r] of [[-.08,.05,.2],[.17,-.13,.12],[.18,.16,.08]]){dot(a+p*z,y+q*z,r*z,'#a9defa');dot(a+(p-r*.3)*z,y+(q-r*.35)*z,r*.35*z,'#fff')}}
 function flagAt(a,b,z){x.fillStyle='#160b1455';x.beginPath();x.ellipse(a,b+z*.27,z*.2,z*.06,0,0,7);x.fill();x.fillStyle='#fff1dc';x.fillRect(a-z*.12,b-z*.3,z*.07,z*.58);poly([[a-z*.05,b-z*.3],[a+z*.27,b-z*.15],[a-z*.05,b+z*.01]],'#ff5a4d')}
 function mine(a,b,z){x.strokeStyle='#120a11';x.lineWidth=z*.08;for(let k=0;k<4;k++){const q=k*Math.PI/4;x.beginPath();x.moveTo(a-Math.cos(q)*z*.32,b-Math.sin(q)*z*.32);x.lineTo(a+Math.cos(q)*z*.32,b+Math.sin(q)*z*.32);x.stroke()}dot(a,b,z*.23,'#2b1a28');dot(a-z*.07,b-z*.08,z*.06,'#fff1dc');dot(a+z*.05,b+z*.05,z*.07,'#ff5a4d')}
 function canary(a,b,z){const y=b-Math.abs(Math.sin(clock*5))*z*.08;poly([[a-z*.2,y],[a-z*.4,y+z*.14],[a-z*.12,y+z*.16]],'#e0a800');x.beginPath();x.ellipse(a-z*.02,y+z*.04,z*.22,z*.18,-.3,0,7);x.fillStyle='#ffd83d';x.fill();dot(a+z*.12,y-z*.13,z*.14,'#ffd83d');dot(a+z*.16,y-z*.16,z*.03,'#21141f');poly([[a+z*.24,y-z*.17],[a+z*.38,y-z*.1],[a+z*.23,y-z*.06]],'#ff8a3d')}
-function bug(b,a,y,z){
-  const q=b.kind==='queen',k=q?1.35:1,t=clock*14+b.id,sh=b.lay?Math.sin(clock*40)*z*.03:0;a+=sh;z*=k;
-  x.strokeStyle='#120a11';x.lineWidth=z*.05;for(const i of[-1,0,1])for(const m of[-1,1]){x.beginPath();x.moveTo(a+m*z*.12,y+i*z*.11);x.lineTo(a+m*z*.36,y+i*z*.17+Math.sin(t+i*2+m)*z*.05);x.stroke()}
-  x.beginPath();x.ellipse(a,y+z*.05,z*.23,z*.27,0,0,7);x.fillStyle=q?'#ffcf5a':'#ff6fae';x.fill();
-  x.save();x.clip();x.fillStyle=q?'#c98a1b':'#b83377';x.fillRect(a+z*.05,y-z*.3,z*.3,z*.7);x.fillRect(a-z*.02,y-z*.3,z*.04,z*.7);x.restore();
-  dot(a-z*.11,y+z*.02,z*.05,'#fff1dc');dot(a+z*.1,y+z*.14,z*.045,'#fff1dc');dot(a,y-z*.24,z*.14,'#3a1230');dot(a-z*.06,y-z*.27,z*.045,'#fff');dot(a+z*.06,y-z*.27,z*.045,'#fff');
-  if(q){poly([[a-z*.14,y-z*.34],[a-z*.16,y-z*.52],[a-z*.05,y-z*.42],[a,y-z*.56],[a+z*.05,y-z*.42],[a+z*.16,y-z*.52],[a+z*.14,y-z*.34]],'#3fe6c4');for(let i=0;i<b.hp;i++)dot(a+(i-1)*z*.14,y+z*.42,z*.045,'#ff5a4d')}
-}
-function digger(a,b,z){
-  const k=calm?0:Math.sin(clock*3)*z*.015;b+=k;
-  x.fillStyle='#0006';x.beginPath();x.ellipse(a,b+z*.4-k,z*.26,z*.07,0,0,7);x.fill();
-  x.save();x.translate(a+z*.26,b+z*.04);x.rotate(hold>0?-.9+hold*5:.3);x.fillStyle='#b98352';x.fillRect(-z*.03,-z*.3,z*.06,z*.5);x.beginPath();x.moveTo(-z*.24,-z*.2);x.quadraticCurveTo(0,-z*.44,z*.24,-z*.2);x.quadraticCurveTo(0,-z*.31,-z*.24,-z*.2);x.fillStyle='#dfe6ee';x.fill();x.restore();
-  box(a-z*.19,b+z*.02,z*.38,z*.34,z*.09);x.fillStyle='#3d74c9';x.fill();x.fillStyle='#2b559a';x.fillRect(a+z*.04,b+z*.06,z*.14,z*.26);
-  dot(a,b-z*.08,z*.18,'#f0b88c');x.beginPath();x.arc(a,b-z*.02,z*.17,.1,3.04);x.fillStyle='#8a3f22';x.fill();dot(a-z*.06,b-z*.09,z*.025,'#21141f');dot(a+z*.07,b-z*.09,z*.025,'#21141f');
-  x.beginPath();x.arc(a,b-z*.14,z*.21,Math.PI,0);x.fillStyle='#ffd23f';x.fill();box(a-z*.26,b-z*.17,z*.52,z*.06,z*.03);x.fillStyle='#e0a800';x.fill();dot(a,b-z*.24,z*.075,'#fffbe0');
-}
+function digger(a,b,z){ART.miner(x,a,b,z,calm?0:clock,hold,G.miner.look)}
 function walls(){
   // side rock, with bands and stones so a wide screen shows a cutaway
   for(const [i,q] of s.g.layers.entries()){const e=s.g.layers[i+1]?.start??s.g.h,y=sy(q.start),b=sy(e);if(y>vh||b<0)continue;
@@ -475,6 +1787,7 @@ function walls(){
     if(ox>30)for(let r=Math.max(q.start,Math.floor(cam)-4);r<e;r++){const py=sy(r);if(py>vh)break;for(const side of[0,1])
       for(let k=0;k<Math.ceil(ox/90);k++){const a=h2(r,k+side*9),b=h2(k*3+side,r);if(a>.55)continue;const px=side?vw-(k+b)*90:(k+b)*90;if(px>ox-30&&px<ox+cell*W+30)continue;
         x.fillStyle=PAL[q.kind][2]+(a>.3?'88':'dd');box(px,py+b*cell*.6,24+a*90,10+b*16,9);x.fill()}
+      if(ox>130&&h2(r,77)<.1)ART.wall(x,q.kind,h2(r,5)<.5?ox-126:ox+cell*W+30,py,92,cell*1.6,r);
       if(r%5===0&&ox>70){x.fillStyle='#fff1dcaa';x.font='700 14px Figtree,sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(r+' m',ox-20,py+cell/2);x.fillRect(ox-14,py+cell/2-1,8,2)}}}
 }
 function gallery(y){ // timbered row where one layer meets the next
@@ -488,7 +1801,8 @@ function surface(){
   // mine head
   const a=vw/2,u=cell;x.strokeStyle='#3a1c33';x.lineWidth=u*.13;x.lineCap='round';
   const line=(p,q,m,n)=>{x.beginPath();x.moveTo(a+p*u,y-q*u);x.lineTo(a+m*u,y-n*u);x.stroke()};
-  const k=Math.min(1,y/cell/8.6);line(-1.3,0,-.4,3.4*k);line(1.3,0,.4,3.4*k);line(-.4,3.4*k,.4,3.4*k);line(-1.05,1*k,.75,2.1*k);line(1.05,1*k,-.75,2.1*k);line(.4,3.2*k,3,0);
+  // On the title screen the frame is sized to stand clear below the buttons.
+  const lid=s.phase==='ready'?$('daily').getBoundingClientRect().bottom+8:0,k=Math.max(.4,Math.min(1,y/cell/13,((y-lid)/cell-.56)/3.6));line(-1.3,0,-.4,3.4*k);line(1.3,0,.4,3.4*k);line(-.4,3.4*k,.4,3.4*k);line(-1.05,1*k,.75,2.1*k);line(1.05,1*k,-.75,2.1*k);line(.4,3.2*k,3,0);
   x.lineWidth=u*.09;x.beginPath();x.arc(a,y-3.6*k*u,u*.5,0,7);x.stroke();for(let i=0;i<3;i++){const q=i*1.05+(calm?0:clock*.6);x.beginPath();x.moveTo(a-Math.cos(q)*u*.5,y-3.6*k*u-Math.sin(q)*u*.5);x.lineTo(a+Math.cos(q)*u*.5,y-3.6*k*u+Math.sin(q)*u*.5);x.stroke()}
   x.fillStyle='#3a1c33';x.fillRect(a+2.3*u,y-1.3*u,1.9*u,1.3*u);poly([[a+2.1*u,y-1.25*u],[a+3.25*u,y-2.1*u],[a+4.4*u,y-1.25*u]],'#2b1526');x.fillStyle='#ffe9b0';x.fillRect(a+2.7*u,y-.9*u,u*.4,u*.4);x.fillRect(a+3.45*u,y-.9*u,u*.4,u*.4);
   x.fillStyle='#5b7a35';x.fillRect(0,y-u*.18,vw,u*.24);for(let i=0;i<vw/14;i++)poly([[i*14,y-u*.1],[i*14+4,y-u*(.25+h2(i,2)*.2)],[i*14+8,y-u*.1]],'#7fa044');x.restore();
@@ -499,14 +1813,15 @@ function shaft(){
   for(let r=n0;r<=n1;r++){if(g.t[r*W].beam)gallery(sy(r));for(let c=0;c<W;c++){
     const t=g.t[r*W+c],a=sx(c),b=sy(r),mx=a+cell/2,my=b+cell/2;if(t.beam&&!t.open)continue;
     if(t.open){
-      if(!t.beam){x.fillStyle=(r+c)%2?'#21141f':'#271924';x.fillRect(a,b,cell,cell);if(!open(r-1,c)){x.fillStyle='#0b060b88';x.fillRect(a,b,cell,cell*.14)}}
+      if(!t.beam){x.fillStyle=(r+c)%2?'#21141f':'#271924';x.fillRect(a,b,cell,cell);ART.back(x,t.k,a,b,cell,r,c);if(!open(r-1,c)){x.fillStyle='#0b060b88';x.fillRect(a,b,cell,cell*.14)}}
       if(t.boom){x.fillStyle='#ff5a4d33';x.beginPath();x.arc(mx,my,cell*.42,0,7);x.fill()}
       const n=live?DeepDig.count(g,t):0;
       if(n){x.fillStyle=NUM[n];x.font=`400 ${cell*.5}px 'Bowlby One',Figtree,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,mx,my+cell*(t.beam?.12:.03))}
     }else{
       const nr=DeepDig.reach(g,t),b0=s.bugs.find(q=>live&&q.lay&&q.lay.r===r&&q.lay.c===c),j=b0&&!calm?Math.sin(clock*45)*2:0;
-      rock(t,a+j,b,nr&&live);
-      if(t.loot&&DeepDig.seen(g,t))(t.loot==='ore'?ore:bubble)(mx+j,my,cell);
+      ART.rock(x,t,a+j,b,cell,PAL[t.k],nr&&live);
+      if(t.loot&&DeepDig.seen(g,t))ART.tile(x,t.loot,mx+j,my,cell,calm?0:clock);
+      for(const q of s.bugs)for(const f of[q.chew,q.fuse])if(f&&f.r===r&&f.c===c){x.strokeStyle='#ffd23f';x.lineWidth=4;x.beginPath();x.arc(mx,my,cell*.36,-1.57,-1.57+6.28*(1-f.left/(f.full||1)));x.stroke()}
       if(b0){x.strokeStyle='#ff6fae';x.lineWidth=4;x.beginPath();x.arc(mx,my,cell*.32,-1.57,-1.57+6.28*(1-b0.left/b0.full));x.stroke();dot(mx,my,cell*.1,'#ff6fae')}
       if(t.fresh>0){x.globalAlpha=Math.min(1,t.fresh);box(a+4,b+4,cell-8,cell-10,cell*.14);x.strokeStyle='#ff6fae';x.lineWidth=3;x.setLineDash([5,4]);x.stroke();x.setLineDash([]);x.globalAlpha=1}
       if(t.tip)canary(mx,my,cell);
@@ -518,12 +1833,13 @@ function shaft(){
 function draw(){
   x.save();x.fillStyle='#21141f';x.fillRect(0,0,vw,vh);
   if(shake>0&&!calm)x.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
-  walls();if(sy(0)>0)surface();shaft();
+  walls();if(sy(0)>0)surface();shaft();if(!calm&&s.phase!=='ready')ART.ambient(x,G.s.g.layers[s.layer].kind,vw,vh,clock,0);
+  if(s.v.dim&&s.bugs.some(b=>b.kind==='moth')||s.phase==='dig'&&G.def().dark){const a=sx(miner.x)+cell/2,b=sy(miner.y)+cell/2,g=x.createRadialGradient(a,b,cell*2.5,a,b,cell*7);g.addColorStop(0,'#0a050900');g.addColorStop(1,'#0a050999');x.fillStyle=g;x.fillRect(0,0,vw,vh)}
   if(s.phase!=='ready'){
     const a=sx(miner.x)+cell/2,b=sy(miner.y)+cell/2;x.globalCompositeOperation='lighter';const g=x.createRadialGradient(a,b,0,a,b,cell*3.4);g.addColorStop(0,'#ffdf9a40');g.addColorStop(1,'#ffdf9a00');x.fillStyle=g;x.fillRect(a-cell*4,b-cell*4,cell*8,cell*8);x.globalCompositeOperation='source-over';
     // The miner stands small in a corner of the tile when it holds a number, so the number stays readable.
     const mt=DeepDig.at(s.g,s.miner.r,s.miner.c),n=mt&&DeepDig.count(s.g,mt);if(n)digger(a+cell*.27,b+cell*.2,cell*.56);else digger(a,b,cell*.95);
-    for(const q of s.bugs){const p=bugPos[q.id]||{x:q.c,y:q.r};bug(q,sx(p.x)+cell/2,sy(p.y)+cell/2,cell)}
+    for(const q of s.bugs){const p=bugPos[q.id]||{x:q.c,y:q.r};ART.bug(x,q,sx(p.x)+cell/2,sy(p.y)+cell/2,cell,clock)}
     if(cur){x.strokeStyle='#fff';x.lineWidth=3;box(sx(cur.c)+2,sy(cur.r)+2,cell-4,cell-4,6);x.stroke()}
   }
   for(const p of parts){x.globalAlpha=Math.max(0,p.l/p.m);x.fillStyle=p.f;x.fillRect(sx(p.x),sy(p.y),p.z,p.z)}
@@ -538,31 +1854,34 @@ function draw(){
 const burst=(r,c,f,n)=>{if(!calm)for(let i=0;i<n;i++){const l=.3+Math.random()*.4;parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6,z:2+Math.random()*5,l,m:l,f})}};
 const pop=(r,c,t,f)=>pops.push({x:c,y:r,s:t,f,l:1});
 function say(h,t,ms=2600){const e=$('say');e.replaceChildren();if(h){const b=document.createElement('strong');b.textContent=h;e.append(b)}e.append(t);e.classList.add('on');sayT=ms/1000}
-let taught=store.get('deepdig-taught')||'';const teach=(k,t)=>{if(!taught.includes(k)){taught+=k;store.set('deepdig-taught',taught);say('',t,4200)}};
+let taught=store.get('deepdig-taught2')||'';const teach=(k,t)=>{if(!taught.includes(k)){taught+=k+'>';store.set('deepdig-taught2',taught);say('',t,4200)}};
 function events(){
   // A wide opening can collect a lot at once, so gains are shown as one total each.
   const all=G.events(),sum={};for(const e of all)if(e.t==='ore'||e.t==='air'){const q=sum[e.t]||(sum[e.t]={...e,n:0});q.n+=e.n}
   if(sum.ore)pop(sum.ore.r,sum.ore.c,'+'+sum.ore.n+' ore','#3fe6c4');if(sum.air)pop(sum.air.r+(sum.ore?.6:0),sum.air.c,'+'+sum.air.n+' air','#c9efff');
-  for(const e of all){const k=PAL[(DeepDig.at(s.g,e.r,0)||s.g.t[0]).k];
-    if(e.t==='dig'){burst(e.r,e.c,k[1],7);beep(170+Math.random()*50,.06,'square',.05,90);hold=.2}
-    if(e.t==='ore'){beep(880,.12,'triangle',.08,1320)}
-    if(e.t==='air'){beep(420,.25,'sine',.12,760)}
-    if(e.t==='boom'){pop(e.r,e.c,'-'+e.n+' air','#ff8a7d');burst(e.r,e.c,'#ff5a4d',34);shake=.6;flash=.55;beep(120,.5,'sawtooth',.2,35)}
-    if(e.t==='dud'){pop(e.r,e.c,'Fuse cut!','#3fe6c4');beep(300,.2)}
-    if(e.t==='dynamite'||e.t==='drill'){burst(e.r,e.c,'#ffd23f',40);shake=.4;beep(90,.4,'sawtooth',.16,40)}
-    if(e.t==='flag')beep(e.on?620:420,.05);
-    if(e.t==='bug'){beep(260,.2,'sawtooth',.05,340);if(e.kind!=='queen')teach('b','A cave bug! '+(touch?'Tap':'Click')+' it before it lays a mine in your wall.')}
-    if(e.t==='laying')beep(200,.1,'sawtooth',.03);
-    if(e.t==='laid'){pop(e.r,e.c,'New mine!','#ff9dcb');beep(150,.3,'square',.08,75);teach('l','The bug laid a mine. The numbers around it just changed.')}
-    if(e.t==='swat'){burst(e.r,e.c,'#ff6fae',16);beep(e.dead?500:360,.09,'square',.09,180)}
-    if(e.t==='tip'){beep(1500,.09,'sine',.1,2000);setTimeout(()=>beep(1700,.12,'sine',.1,2300),110);teach('c','Nothing here can be worked out, so the canary found you a safe tile.');if(e.r<camTo||e.r>camTo+rows()-1)camTo=Math.max(-2.4,e.r-rows()*.5)}
-    if(e.t==='no')beep(110,.07,'square',.04);
-    if(e.t==='spray')say('','Bugs gone for 25 seconds.');
-    if(e.t==='revive')say('Reserve bottle!','You wake up with 40 air.');
-    if(e.t==='buy')beep(700,.12,'triangle',.1,1050);
+  const cue={job:'setbonus',dig:'dig',ore:'ore',air:'air',boom:'boom',dud:'dud',crack:'dig',dynamite:'tnt',drill:'tnt',bug:'bug',laying:'laying',laid:'laid',kill:'kill',clang:'clang',tip:'tip',no:'no',buy:'buy',arrive:'layer',revive:'revive',relic:'relic',setbonus:'setbonus',over:'over',bomb:'tnt'};
+  for(const e of all){const k=PAL[(DeepDig.at(s.g,e.r??0,0)||s.g.t[0]).k];
+    if(cue[e.t])snd(cue[e.t]);
+    if(e.t==='flag')snd(e.on?'flag':'unflag');if(e.t==='swat')snd(e.boss?'bosshit':'swat');if(e.t==='loot')snd(e.id);
+    if(e.t==='say')say(e.title,e.text,3600);
+    if(e.t==='pop')pop(e.r,e.c,e.text,e.color||'#fff1dc');
+    if(e.t==='dig'||e.t==='crack'){burst(e.r,e.c,k[1],e.t==='crack'?12:7);hold=.2}
+    if(e.t==='loot')burst(e.r,e.c,'#ffd23f',26);
+    if(e.t==='boom'){pop(e.r,e.c,'-'+e.n+' air','#ff8a7d');burst(e.r,e.c,'#ff5a4d',34);shake=.6;flash=.55}
+    if(e.t==='dud')pop(e.r,e.c,'No harm done','#3fe6c4');
+    if(e.t==='dynamite'||e.t==='drill'||e.t==='bomb'){burst(e.r,e.c,'#ffd23f',40);shake=.4}
+    if(e.t==='bug'){const d=DeepDig.BUGS[e.kind];if(d.boss)say(d.name,d.note,4500);else if(!taught.includes('<'+e.kind)){teach('<'+e.kind,d.name+'. '+d.note)}}
+    if(e.t==='laid'){pop(e.r,e.c,'New mine!','#ff9dcb');teach('l','A bug laid a mine. The numbers around it just changed.')}
+    if(e.t==='swat')burst(e.r,e.c,'#ff6fae',16);if(e.t==='clang')pop(e.r,e.c,'Shut tight','#c9efff');
+    if(e.t==='kill'&&DeepDig.BUGS[e.kind].boss){burst(e.r,e.c,'#ffd23f',90);shake=.8}
+    if(e.t==='blink')delete bugPos[s.bugs.find(b=>b.r===e.r&&b.c===e.c)?.id];
+    if(e.t==='tip'){teach('c','Nothing here can be worked out, so the canary found you a safe tile.');if(e.r<camTo||e.r>camTo+rows()-1)camTo=Math.max(-2.4,e.r-rows()*.5)}
+    if(e.t==='spray')say('','The bugs are gone for a while.');
+    if(e.t==='revive')say('Back on your feet','You got a second wind.');
+    if(e.t==='relic'){const q=G.item(e.id);say(q.name,q.text,4200);burst(e.r,e.c,'#3fe6c4',30)}
     if(e.t==='layer'){const d=G.def();say(d.name,d.note+' Air starts running when you dig.',4500);aim(true)}
-    if(e.t==='arrive'){const d=G.def();beep(520,.15);setTimeout(()=>beep(780,.25),140);say(d.name,`+30 air${e.pay?`, +${e.pay} ore for your flags`:''}. ${d.note}`,4000)}
-    if(e.t==='over'){over()}
+    if(e.t==='arrive'){const d=G.def();save();say(d.name,`+${e.air} air${e.pay?`, +${e.pay} ore for your flags`:''}. ${d.note}`,4000)}
+    if(e.t==='over')over();
   }
 }
 
@@ -575,47 +1894,68 @@ const IC={
   canary:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M2 19c5 0 6-3 7-7 1-5 4-8 8-8 3 0 4 2 4 3l4 2-4 2c0 8-5 11-10 11-4 0-7-1-9-3z"/></svg>',
   gear:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M9 7V4h8v3h6v6H3V7zM11 7h4V6h-4zM3 15h8v2h4v-2h8v7H3z"/></svg>',
   spray:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M10 10h9v14h-9zM11 5h6v4h-6zM3 3h2.500v2.500H3zM3 8h2.500v2.500H3zM7 5.500h2.500V8H7z"/></svg>'};
-const NAME={dig:'Dig',flag:'Flag',dynamite:'TNT',drill:'Drill',canary:'Canary',spray:'Spray',gear:'Gear'};
-$('belt').innerHTML=Object.keys(IC).map(k=>`<button id="b-${k}" aria-label="${NAME[k]}" title="${NAME[k]}">${IC[k]}<span>${NAME[k]}</span>${k==='dig'||k==='flag'||k==='gear'?'':'<i></i>'}</button>`).join('');
-for(const k in IC)$('b-'+k).onclick=()=>tool(k);
+const NAME={dig:'Dig',flag:'Flag',gear:'Gear',dynamite:'TNT',canary:'Canary'};let beltKey='';
+const label=k=>NAME[k]||G.item(k).name.split(' ')[0];
+function belt(){
+  const ts=Object.keys(s.tools).filter(k=>s.tools[k]>0&&G.item(k)),key=ts.join();if(key===beltKey)return ts;beltKey=key;
+  $('belt').innerHTML=['dig','flag','gear',...ts].map(k=>`<button id="b-${k}" aria-label="${label(k)}" title="${G.item(k)?G.item(k).name+': '+G.item(k).text:label(k)}">${IC[k]||ART.gearIcon(G.item(k))}<span>${label(k)}</span>${ts.includes(k)?'<i></i>':''}</button>`).join('');
+  for(const b of $('belt').children)b.onclick=()=>tool(b.id.slice(2));return ts}
 function tool(k){
   if(s.phase!=='dig'||paused)return;if(k==='gear'){shop();return}
-  if(k==='canary'||k==='spray'){G.use(k);events();hud();return}
-  if((k==='dynamite'||k==='drill')&&!s.tools[k])return;
-  mode=mode===k?'dig':k;if(mode==='dynamite')say('','Pick the middle of a 3 by 3 patch beside your tunnel.');if(mode==='drill')say('','Pick a tile beside your tunnel to bore down from.');hud()}
+  const q=G.item(k);
+  if(q&&!q.aim){G.use(k);events();aim();hud();return}
+  if(q&&!s.tools[k])return;
+  mode=mode===k?'dig':k;if(q&&mode===k)say(q.name,q.text+' Pick a tile.');hud()}
+let jobKey='';
+function job(){
+  const j=G.job(),k=j?[j.id,j.n,j.done,j.failed].join():'';if(k===jobKey)return;jobKey=k;const e=$('job');e.hidden=!j;if(!j)return;
+  const w=j.reward,pay=w.gear?'gear':[w.ore&&w.ore+' ore',w.air&&w.air+' air'].filter(Boolean).join(', ');
+  e.className=j.done?'done':j.failed?'failed':'';e.textContent=j.done?'Job done: '+j.text:`${j.text}${j.goal>1?` (${Math.min(j.goal,Math.floor(j.n))}/${j.goal})`:''} `;
+  if(!j.done){const i=document.createElement('i');i.textContent=pay;e.append(i)}}
 function hud(){
+  job();
   const on=s.phase!=='ready';$('hud').hidden=$('belt').hidden=!on;$('pause').hidden=s.phase!=='dig';$('title').hidden=$('how').hidden=on;
   const f=Math.max(0,s.air/s.cap);$('fill').style.transform=`scaleX(${f})`;$('stats').classList.toggle('low',s.air<20);
   const set=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};
   set('airt',Math.ceil(s.air)+' air');set('dep',String(s.depth));set('oren',String(s.ore));
-  for(const k in IC){const b=$('b-'+k);if(k==='gear')b.classList.toggle('can',s.offers.some(o=>!o.sold&&s.ore>=G.price(o.id)));else if(k!=='canary'&&k!=='spray')b.setAttribute('aria-pressed',mode===k);if(k in s.tools){b.disabled=!s.tools[k];const i=b.querySelector('i');if(i.textContent!==String(s.tools[k]))i.textContent=s.tools[k]}}}
+  const ts=belt();if(!ts.includes(mode)&&mode!=='flag')mode='dig';
+  $('b-gear').classList.toggle('can',s.offers.some(o=>!o.sold&&s.ore>=G.price(o.id,o.free)));for(const k of['dig','flag',...ts]){const b=$('b-'+k);if(!ts.includes(k)||G.item(k).aim)b.setAttribute('aria-pressed',mode===k);if(ts.includes(k)){const i=b.querySelector('i');if(i.textContent!==String(s.tools[k]))i.textContent=s.tools[k]}}}
 function shop(){
   mode='dig';paused=true;$('say').classList.remove('on');$('camp').hidden=false;
-  $('offers').innerHTML=s.offers.map((o,i)=>{const t=G.item(o.id),c=G.price(o.id);return`<button id="o${i}" ${o.sold||s.ore<c?'disabled':''}>${t.name}<span>${t.text}</span><em>${o.sold?'Sold':c}</em></button>`}).join('');
+  $('offers').innerHTML=s.offers.map((o,i)=>{const t=G.item(o.id),c=G.price(o.id,o.free);return`<button id="o${i}" class="r-${t.rarity}" ${o.sold||s.ore<c?'disabled':''}><u>${ART.gearIcon(t)}</u><b>${t.name}<small>${t.rarity==='common'?'':' '+t.rarity}</small></b><span>${t.text}</span><em>${o.sold?'Sold':c||'Free'}</em></button>`}).join('');
+  const mine=Object.keys(s.gear).filter(k=>s.gear[k]&&G.item(k)),st=G.sets();$('owned').innerHTML=(mine.length?'<h3>Your gear</h3>':'')+mine.map(k=>{const t=G.item(k);return`<div class="r-${t.rarity}">${ART.gearIcon(t)}<p><b>${t.name}${s.gear[k]>1?' x'+s.gear[k]:''}</b> ${t.text}</p></div>`}).join('')+st.map(t=>`<div class="r-legendary"><p><b>Set: ${t.name}</b> ${t.text}</p></div>`).join('');
   s.offers.forEach((o,i)=>$('o'+i).onclick=()=>{if(G.buy(i)){events();shop();hud();($('o'+i).disabled?$('leave'):$('o'+i)).focus({preventScroll:true})}});
   $('reroll').textContent='New stock, 3 ore';$('reroll').disabled=s.ore<3;hud()}
 function unshop(){$('camp').hidden=true;paused=false;cv.focus()}
 function over(){
-  const nb=s.depth>best;if(nb){best=s.depth;store.set('deepdig-best',best)}beep(300,.8,'triangle',.15,70);
+  const nb=s.depth>best;if(nb){best=s.depth;store.set('deepdig-best',best)}store.set('deepdig-run','');const won=META.end(s);$('won').replaceChildren(...[`You found ${won.amber} amber for the workshop.`,...won.goals.map(g=>'Goal reached: '+(g.name||g)),...won.miners.map(g=>'New miner: '+(g.name||g))].map(l=>{const p=document.createElement('p');p.textContent=l;return p}));
   $('ot').textContent=`You reached ${s.depth} m`;$('op').textContent=`In the ${G.def().name.toLowerCase()}, ${s.cause}. `+(nb?'That is your deepest dig.':`Your best is ${best} m.`);
   const m=Math.floor(s.time/60),q=String(Math.floor(s.time%60)).padStart(2,'0');
   $('os').innerHTML=[['Ore dug',s.oreAll],['Bugs swatted',s.swats],['Mines hit',s.hits],['Time',m+':'+q]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const was=G;setTimeout(()=>{if(G===was)$('over').hidden=false},1500)}
 function hush(){$('mute').innerHTML=`<svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h4l5-4v14l-5-4H2z"/>${muted?'<path d="m13 7 5 6m0-6-5 6" stroke="currentColor" stroke-width="2"/>':'<path d="M13 6q4 4 0 8M15.500 4q6 6 0 12" fill="none" stroke="currentColor" stroke-width="2"/>'}</svg>`;$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')}
 function pause(v){if(s.phase!=='dig'||!$('camp').hidden)return;paused=v;$('held').hidden=!v}
-$('start').onclick=()=>{G.start();events();hud();cv.focus()};
+$('start').onclick=()=>{AUDIO.unlock();G.start();events();hud();cv.focus()};
 $('leave').onclick=unshop;
 $('reroll').onclick=()=>{G.reroll();shop()};
 $('again').onclick=()=>{$('over').hidden=true;fresh();G.start();events();hud();cv.focus()};
 $('pause').onclick=()=>pause(true);$('resume').onclick=()=>{pause(false);cv.focus()};
-$('mute').onclick=()=>{muted=!muted;store.set('deepdig-mute',muted?'1':'0');hush();beep(600)};
-addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+const roman=id=>META.MINERS.find(m=>m.id===id);
+function save(){if(s.phase==='dig')try{store.set('deepdig-run',JSON.stringify(s))}catch{}}
+addEventListener('pagehide',save);
+const door=(tab,then)=>{$('meta').hidden=false;META.open($('meta'),tab,()=>{$('meta').hidden=true;then&&then()})};
+const again=()=>{fresh();hud()};
+$('miners').onclick=()=>door('miners',again);$('works').onclick=()=>door('workshop',again);$('goals').onclick=()=>door('goals',again);$('shed').onclick=()=>door('workshop');
+$('daily').onclick=()=>{const d=new Date();fresh(d.getFullYear()*10000+d.getMonth()*100+d.getDate());AUDIO.unlock();G.start();events();hud();cv.focus()};
+$('more').onclick=()=>{try{const o=JSON.parse(store.get('deepdig-run'));G=DeepDig.wrap(o);s=G.s;AUDIO.unlock();miner={x:s.miner.c,y:s.miner.r};aim(true);beltKey='';hud();pause(true)}catch{store.set('deepdig-run','');$('more').hidden=true}};
+$('mute').onclick=()=>{muted=!muted;store.set('deepdig-mute',muted?'1':'0');hush();AUDIO.unlock();AUDIO.mute(muted)};
+addEventListener('visibilitychange',()=>{if(document.hidden){save();pause(true)}});
 
 // ---- input
 const tileAt=(a,b)=>({r:Math.floor((b-top0)/cell+cam),c:Math.floor((a-ox)/cell)});
 function act(p,alt,px,py){
   if(s.phase!=='dig'||paused)return;cur=null;
-  if(px!=null&&!alt&&mode!=='dynamite'&&mode!=='drill'){ // bugs get a generous hit area
+  if(px!=null&&!alt&&(mode==='dig'||mode==='flag')){ // bugs get a generous hit area
     const b=s.bugs.map(b=>{const q=bugPos[b.id]||{x:b.c,y:b.r};return{b,d:Math.hypot(sx(q.x)+cell/2-px,sy(q.y)+cell/2-py)}}).sort((a,b)=>a.d-b.d)[0];
     if(b&&b.d<cell*.62){G.swat(b.b.id);events();hud();return}}
   const t=DeepDig.at(s.g,p.r,p.c);if(!t)return;
@@ -640,13 +1980,14 @@ function scroll(v){cam=camTo=Math.max(-2.4,Math.min(v,s.g.h-rows()))}
 cv.addEventListener('wheel',e=>{e.preventDefault();if(s.phase!=='ready')scroll(cam+e.deltaY/cell/2)},{passive:false});
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),b=e.target.closest?.('button');
+  if(!$('meta').hidden)return;
   if(!$('camp').hidden){if(k==='escape'||k==='g'){e.preventDefault();unshop()}return}
   if(k==='p'||k==='escape'){pause(!paused);return}if(k==='m'){$('mute').click();return}
   if(s.phase!=='dig'||paused)return;
-  const mv={arrowup:[-1,0],arrowdown:[1,0],arrowleft:[0,-1],arrowright:[0,1]}[k],i='1234'.indexOf(k);
+  const mv={arrowup:[-1,0],arrowdown:[1,0],arrowleft:[0,-1],arrowright:[0,1]}[k],i='123456789'.indexOf(k);
   if(mv){e.preventDefault();const o=cur||s.miner;cur={r:Math.max(0,Math.min(s.g.h-1,o.r+mv[0])),c:Math.max(0,Math.min(W-1,o.c+mv[1]))};if(cur.r<camTo+1)camTo=Math.max(-2.4,cur.r-2);if(cur.r>camTo+rows()-2)camTo=cur.r-rows()+3;return}
   if(k==='g'){shop();return}
-  if(i>=0){tool(['dynamite','drill','canary','spray'][i]);return}
+  if(i>=0){const q=belt()[i];if(q)tool(q);return}
   if((k==='enter'||k===' ')&&!b||k==='f'){e.preventDefault();if(!cur)return;const o=cur;const q=s.bugs.find(q=>q.r===o.r&&q.c===o.c);if(q&&k!=='f'){G.swat(q.id);events();hud()}else act(o,k==='f');cur=s.phase==='dig'?o:null}});
 
 // ---- loop
@@ -659,10 +2000,12 @@ function frame(t){
     for(const p of pops)p.l-=dt*.9;pops=pops.filter(p=>p.l>0);
     shake=Math.max(0,shake-dt*1.6);flash=Math.max(0,flash-dt);hold=Math.max(0,hold-dt);
     if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on')}
+  AUDIO.pause(paused||s.phase!=='dig');if(!muted&&!paused&&s.phase==='dig')AUDIO.music(s.g.layers[s.layer].kind,Math.max(0,1-s.air/35),s.bugs.some(b=>DeepDig.BUGS[b.kind].boss));
   draw();requestAnimationFrame(frame)}
-function fresh(){G=DeepDig.create(Math.random()*2**31|0);s=G.s;mode='dig';cur=null;parts=[];pops=[];bugPos={};miner={x:4,y:0};aim(true)}
+function fresh(daily){G=DeepDig.create(daily||Math.random()*2**31|0,{...META.setup(),daily:!!daily});s=G.s;beltKey='';$('more').hidden=!store.get('deepdig-run');mode='dig';cur=null;parts=[];pops=[];bugPos={};miner={x:4,y:0};aim(true)}
 function boot(d){
-  if(d&&d.s&&d.s.g&&d.s.g.layers&&d.s.phase!=='over'){G=DeepDig.wrap(d.s);s=G.s;miner={x:s.miner.c,y:s.miner.r}}else fresh();
+  const st=document.createElement('style');st.textContent=META.css;document.head.append(st);AUDIO.mute(muted);
+  if(d&&d.s&&d.s.g&&d.s.g.layers&&d.s.v&&d.s.phase!=='over'){fresh();G=DeepDig.wrap(d.s);s=G.s;miner={x:s.miner.c,y:s.miner.r}}else fresh();
   size();hush();hud();if(s.phase==='dig')pause(true);requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));
 addEventListener('resize',size);
