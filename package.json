@@ -1,0 +1,9 @@
+{
+  "name": "deep-dig",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node tests/game.test.cjs"
+  }
+}

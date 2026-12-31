@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Dig minesweeper</title>
+<meta name="claude:search" content="Deep Dig is a playable minesweeper roguelike. You are a miner tunnelling down one endless shaft while your air runs out, reading numbers to avoid mines, swatting cave bugs that lay new ones, and spending ore on gear whenever you like. It looks like a cutaway of coloured rock layers under a mine head at dusk.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ore:#3fe6c4;--air:#c9efff;--dark:#21141f;--cream:#fff1dc;--red:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--dark);color:var(--cream);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;border:0;border-radius:10px;min-height:44px;cursor:pointer;touch-action:manipulation;background:#4a2d3f}
+button:focus-visible{outline:3px solid var(--ore);outline-offset:2px}
+button:disabled{cursor:default;color:#fff1dc70}button:disabled :is(i,em){color:#3fe6c470!important}
+[hidden]{display:none!important}
+#hud,#belt{position:fixed;left:50%;translate:-50% 0;width:min(100%,520px);padding:0 12px}
+#hud{top:calc(8px + env(safe-area-inset-top,0px));pointer-events:none}
+#stats{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--dark);border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 #0006}
+#stats b{font:400 20px/1 'Bowlby One',Figtree,sans-serif}
+#stats small{font-size:13px;opacity:.8;margin-left:4px}
+#tank{flex:1;height:26px;border-radius:13px;background:#0b070b;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #6b4a5d}
+#fill{position:absolute;inset:3px;border-radius:10px;background:linear-gradient(#e9f9ff,#7cc7e6);transform-origin:left}
+#tank span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+.low #fill{background:linear-gradient(#ffb0a4,#ff5a4d)}
+#orec{color:var(--ore)}
+#say{margin:8px auto 0;width:fit-content;max-width:100%;background:var(--cream);color:var(--dark);border-radius:12px;padding:8px 14px;font-size:15px;text-align:center;transition:opacity .25s;opacity:0}
+#say.on{opacity:1}
+#say strong{display:block;font:400 18px/1.2 'Bowlby One',Figtree,sans-serif}
+#belt{bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+#belt button{flex:1;padding:4px 2px;height:56px;box-shadow:0 4px 0 #0006;display:grid;place-items:center;font-size:13px;position:relative;background:#3a2331}
+#belt #b-gear.can{background:#15806b;box-shadow:0 4px 0 #0006,0 0 0 2px var(--ore)}
+#belt svg{width:26px;height:26px;display:block}
+#belt i{position:absolute;top:3px;right:7px;font:800 13px/1 Figtree,sans-serif;color:var(--ore)}
+#belt button[aria-pressed=true]{background:var(--ore);color:#0c2a25}
+#belt button[aria-pressed=true] i{color:#0c2a25}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;touch-action:pan-y;z-index:2;background:#160b14a8}
+.sheet>div{width:min(100%,560px);background:var(--dark);border-radius:20px;padding:22px;box-shadow:0 0 0 3px #6b4a5d,0 18px 0 #0005}
+h1,h2{font:400 clamp(28px,7vw,38px)/1.05 'Bowlby One',Figtree,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+#title{background:none;place-items:start center;padding-top:clamp(14px,5vh,60px);text-align:center;pointer-events:none}
+#title>div{background:none;box-shadow:none;padding:0;pointer-events:auto}
+#title h1{font-size:clamp(50px,14vw,92px);color:#2b1526;line-height:.95}
+#title p{color:#2b1526;font-weight:700;font-size:17px;max-width:32em;margin-inline:auto}
+.go{background:var(--ore);color:#0c2a25;font-size:19px;padding:12px 30px;box-shadow:0 5px 0 #15806b}
+.go:active{translate:0 3px;box-shadow:0 2px 0 #15806b}
+#how{position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),620px);background:var(--dark);border-radius:16px;padding:14px 18px;font-size:15px;pointer-events:none}
+#how ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.offer{display:grid;gap:8px;margin:14px 0}
+.offer button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;text-align:left;padding:10px 14px;align-items:center}
+.offer button span{font-weight:500;font-size:14px;line-height:1.35;opacity:.88;grid-column:1}
+.offer em{font:400 18px/1 'Bowlby One',Figtree,sans-serif;color:var(--ore);grid-column:2;grid-row:1/3}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row button{padding:10px 18px}.row .go{flex:1}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,sans-serif}
+#top{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(74px + env(safe-area-inset-top,0px));display:grid;gap:6px}
+#top button{width:44px;background:#21141fcc;display:grid;place-items:center;padding:0}
+#top svg{width:20px;height:20px}
+@media(max-width:560px){#top{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:8px;grid-auto-flow:column}#title p{font-size:16px}.offer button{padding:8px 12px}.sheet>div{padding:18px}}
+@media(max-height:620px){#how li:nth-child(n+4){display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="Mine shaft. Arrow keys move, Enter digs, F flags."></canvas>
+<div id="hud" hidden>
+  <div id="stats"><div><b id="dep">0</b><small>m</small></div><div id="tank"><div id="fill"></div><span id="airt"></span></div><div id="orec"><b id="oren">0</b><small>ore</small></div></div>
+  <div id="say" role="status"></div>
+</div>
+<div id="top"><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button><button id="mute" aria-label="Sound"></button></div>
+<div id="belt" hidden></div>
+<div id="title" class="sheet"><div><h1>Deep Dig</h1><p>One endless shaft, and your air is your life.</p><button class="go" id="start">Start digging</button></div></div>
+<div id="how"><ul>
+  <li>Numbers count the mines touching a tile. Click to dig, right-click or hold to flag.</li>
+  <li>You can only dig next to your tunnel. Ore and air pockets are always safe.</li>
+  <li>Cave bugs lay new mines in the walls. Click a bug to swat it.</li>
+  <li>If nothing can be worked out, the canary shows you a safe tile.</li>
+  <li>Spend ore on gear whenever you like. The shaft never ends.</li>
+</ul></div>
+<div id="camp" class="sheet" hidden><div><h2>Gear</h2><p>Your air is holding while you shop. New stock arrives with every layer.</p><div class="offer" id="offers"></div><div class="row"><button id="reroll"></button><button class="go" id="leave">Keep digging</button></div></div></div>
+<div id="over" class="sheet" hidden><div><h2 id="ot"></h2><p id="op"></p><dl id="os"></dl><div class="row"><button class="go" id="again">Dig again</button></div></div></div>
+<div id="held" class="sheet" hidden><div><h2>Paused</h2><p>Your air is holding.</p><div class="row"><button class="go" id="resume">Back to work</button></div></div></div>
+<script>
+// Deep Dig rules. No DOM in here, so the same file runs in the page and in node tests.
+const DeepDig = (() => {
+  const W = 9;
+  const STRATA = [
+    { id:'topsoil', name:'Topsoil', note:'Soft ground and no bugs yet.', mines:0.195, ore:.07, air:.022, bugs:0, every:99, drain:1 },
+    { id:'clay', name:'Red clay', note:'Cave bugs live here. Swat them before they lay.', mines:0.210, ore:.08, air:.022, bugs:1, every:9, drain:1 },
+    { id:'gas', name:'Gas seam', note:'Air burns 35% faster, but there are far more air pockets.', mines:0.210, ore:.07, air:.05, bugs:1, every:10, drain:1.35 },
+    { id:'crystal', name:'Crystal vein', note:'Twice the ore, and more mines around it.', mines:0.240, ore:.15, air:.022, bugs:2, every:10, drain:1 },
+    { id:'warren', name:'Bug warren', note:'The queen nests here. Three swats and she drops 15 ore.', mines:0.210, ore:.08, air:.03, bugs:3, every:6, drain:1, queen:true },
+    { id:'black', name:'Blackstone', note:'Too dark to see ore or air until your tunnel is close.', mines:0.230, ore:.11, air:.04, bugs:2, every:8, drain:1, dark:true },
+  ];
+  // kind: gear works by itself, tool is used from the belt
+  const GEAR = [
+    { id:'tank', name:'Bigger tank', text:'Hold 20 more air, and fill it now.', cost:12, max:4 },
+    { id:'filter', name:'Air filter', text:'Air runs out 10% slower.', cost:14, max:4 },
+    { id:'suit', name:'Padded suit', text:'Mines knock out 30% less air.', cost:12, max:2 },
+    { id:'fuse', name:'Fuse cutter', text:'The first mine you hit in each new layer does nothing.', cost:18, max:1 },
+    { id:'nose', name:'Ore nose', text:'Every ore vein pays 1 more.', cost:14, max:2 },
+    { id:'lungs', name:'Deep breaths', text:'Air pockets give 5 more air.', cost:12, max:3 },
+    { id:'swatter', name:'Bug jar', text:'Every bug you swat gives 4 air.', cost:10, max:2 },
+    { id:'detector', name:'Mine detector', text:'Flags 3 mines for you in each new layer.', cost:14, max:2 },
+    { id:'boots', name:'Heavy boots', text:'Bugs take twice as long to lay a mine.', cost:11, max:1 },
+    { id:'reserve', name:'Reserve bottle', text:'Run out of air once and wake up with 40.', cost:22, max:1 },
+    { id:'dynamite', name:'TNT x2', text:'Clears a 3 by 3 patch, mines and all.', cost:10, tool:'dynamite', n:2 },
+    { id:'drill', name:'Drill x2', text:'Bores 4 tiles straight down, through anything.', cost:11, tool:'drill', n:2 },
+    { id:'canary', name:'Canary seed x3', text:'The canary points out a safe tile when you ask.', cost:8, tool:'canary', n:3 },
+    { id:'spray', name:'Bug spray', text:'Clears every bug and keeps them away for 25 seconds.', cost:7, tool:'spray', n:1 },
+  ];
+  const BLAST = 16, POCKET = 12, LAYER_AIR = 30;
+
+  function rnd(s) { // mulberry32 with its state kept in s, so a saved game carries on identically
+    s.rng = (s.rng + 0x6D2B79F5) | 0;
+    let t = Math.imul(s.rng ^ s.rng >>> 15, 1 | s.rng);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
+  const at = (g, r, c) => r >= 0 && r < g.h && c >= 0 && c < W ? g.t[r * W + c] : null;
+  function near(g, r, c) {
+    const o = [];
+    for (let y = Math.max(0, r - 1); y <= Math.min(g.h - 1, r + 1); y++)
+      for (let x = Math.max(0, c - 1); x <= Math.min(W - 1, c + 1); x++)
+        if (y !== r || x !== c) o.push(g.t[y * W + x]);
+    return o;
+  }
+  const count = (g, t) => near(g, t.r, t.c).reduce((n, q) => n + (q.mine ? 1 : 0), 0);
+  const reach = (g, t) => !t.open && near(g, t.r, t.c).some(q => q.open);
+
+  // The shaft is one grid that only ever grows. A layer is a run of rows added to the bottom of it, starting
+  // with a timbered row that holds no mines.
+  function addLayer(s) {
+    const g = s.g, i = g.layers.length, kind = i % STRATA.length, def = STRATA[kind], lap = Math.floor(i / STRATA.length);
+    const h = 14 + Math.min(i, 13) * 2, dens = Math.min(.27, def.mines + lap * .02), start = g.h;
+    g.layers.push({ start, kind, lap }); g.h += h;
+    for (let k = 0; k < h; k++) for (let c = 0; c < W; c++) {
+      const t = { r: start + k, c, k: kind, beam: !k, mine: false, open: false, flag: false, loot: null, tip: false, fresh: 0, boom: false };
+      if (k > 0) {
+        const x = rnd(s);
+        if (x < def.ore) t.loot = 'ore';
+        else if (x < def.ore + def.air) t.loot = 'air';
+        else if (rnd(s) < dens && !(k <= 2 && c >= 3 && c <= 5)) t.mine = true;
+      }
+      g.t.push(t);
+    }
+  }
+
+  // Ore and air pockets are always safe. In dark rock they only show close to the tunnel.
+  function seen(g, t) {
+    if (!t.loot || t.open) return false;
+    if (!STRATA[t.k].dark) return true;
+    for (let y = t.r - 2; y <= t.r + 2; y++) for (let x = t.c - 2; x <= t.c + 2; x++) { const q = at(g, y, x); if (q && q.open) return true; }
+    return false;
+  }
+
+  // What can a careful player prove from the open numbers? Returns {safe, mines} as Sets of tile indexes.
+  function prove(g, from = 0) {
+    const id = t => t.r * W + t.c, safe = new Set(), mines = new Set();
+    const all = from > 0 ? g.t.slice(from * W) : g.t;
+    for (const t of all) if (!t.open && (seen(g, t) || t.tip)) safe.add(id(t));
+    let cons = [];
+    for (const t of all) if (t.open) {
+      const v = near(g, t.r, t.c).filter(q => !q.open).map(id);
+      if (v.length) cons.push({ v, n: count(g, t) });
+    }
+    const reduce = () => {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (const k of cons) {
+          k.v = k.v.filter(i => { if (safe.has(i)) return false; if (mines.has(i)) { k.n--; return false; } return true; });
+          if (!k.v.length) continue;
+          if (k.n === 0) { k.v.forEach(i => safe.add(i)); moved = true; }
+          else if (k.n === k.v.length) { k.v.forEach(i => mines.add(i)); k.n = 0; k.v = []; moved = true; }
+        }
+        cons = cons.filter(k => k.v.length);
+      }
+    };
+    reduce();
+    // Split what is left into independent groups and try every arrangement of each small group.
+    const by = new Map();
+    cons.forEach((k, j) => k.v.forEach(i => by.has(i) ? by.get(i).push(j) : by.set(i, [j])));
+    const done = new Set();
+    for (const start of by.keys()) {
+      if (done.has(start)) continue;
+      const vars = [], ks = new Set(), queue = [start]; done.add(start);
+      while (queue.length) {
+        const i = queue.shift(); vars.push(i);
+        for (const j of by.get(i)) if (!ks.has(j)) { ks.add(j); for (const q of cons[j].v) if (!done.has(q)) { done.add(q); queue.push(q); } }
+      }
+      const left = {}, room = {};
+      ks.forEach(j => { left[j] = cons[j].n; room[j] = cons[j].v.length; });
+      const val = new Map(), can0 = new Set(), can1 = new Set(); let steps = 0;
+      const go = n => {
+        if (++steps > 40000) return;
+        if (n === vars.length) { val.forEach((v, i) => (v ? can1 : can0).add(i)); return; }
+        const i = vars[n], js = by.get(i);
+        for (const v of [0, 1]) {
+          js.forEach(j => { left[j] -= v; room[j]--; });
+          if (js.every(j => left[j] >= 0 && left[j] <= room[j])) { val.set(i, v); go(n + 1); }
+          js.forEach(j => { left[j] += v; room[j]++; });
+        }
+      };
+      go(0);
+      if (steps <= 40000) for (const i of vars) { if (!can1.has(i)) safe.add(i); else if (!can0.has(i)) mines.add(i); }
+    }
+    return { safe, mines };
+  }
+
+  function create(seed) {
+    const s = { rng: seed | 0, W, phase: 'ready', air: 110, cap: 110, ore: 0, oreAll: 0, depth: 0, layer: 0, laid: 0, paid: 0, time: 0,
+      gear: {}, tools: { dynamite: 1, drill: 0, canary: 1, spray: 0 }, bugs: [], nextBug: 6, quiet: 0, bugId: 1,
+      swats: 0, hits: 0, fuse: false, stuck: 0, offers: [], miner: { r: 0, c: 4 }, cause: '', g: { h: 0, t: [], layers: [] } };
+    addLayer(s); addLayer(s);
+    return wrap(s);
+  }
+
+  function wrap(s) {
+    let ev = [];
+    const emit = (t, o) => ev.push({ t, ...o });
+    const own = id => s.gear[id] || 0;
+    const here = () => s.g.layers[s.layer];
+    const def = () => STRATA[here().kind];
+    const drain = () => def().drain * Math.pow(1.15, s.layer) * Math.pow(.9, own('filter'));
+    const blast = () => Math.round((BLAST + s.layer) * Math.pow(.7, own('suit')));
+    const breathe = n => { s.air = Math.min(s.cap, s.air + n); };
+
+    function openOne(t) {
+      t.open = true; t.flag = false; t.tip = false; t.fresh = 0;
+      if (t.r) s.depth = Math.max(s.depth, t.r);
+      if (t.loot === 'ore') { const n = 1 + own('nose') + Math.floor(s.layer / 4); s.ore += n; s.oreAll += n; emit('ore', { r: t.r, c: t.c, n }); }
+      if (t.loot === 'air') { const n = POCKET + 5 * own('lungs'); breathe(n); emit('air', { r: t.r, c: t.c, n }); }
+      t.loot = null;
+    }
+    // Zeros open their neighbours. Also run after a mine disappears, since that can turn a number into a zero.
+    function settle() {
+      const q = s.g.t.filter(t => t.open && count(s.g, t) === 0);
+      while (q.length) {
+        const t = q.pop();
+        for (const n of near(s.g, t.r, t.c)) if (!n.open && !n.flag && !n.mine) { openOne(n); if (count(s.g, n) === 0) q.push(n); }
+      }
+    }
+    function after() {
+      settle(); s.stuck = 0;
+      // Break through to the next timbered row and the dig simply carries on into the next layer.
+      while (s.phase === 'dig') {
+        const n = s.g.layers[s.layer + 1].start;
+        if (!s.g.t.slice((n - 1) * W, (n + 1) * W).some(t => t.open)) break;
+        arrive(n);
+      }
+    }
+    function arrive(n) {
+      const fl = s.g.t.slice(s.paid * W, n * W).filter(t => t.flag), good = fl.filter(t => t.mine).length, bad = fl.length - good;
+      const pay = Math.max(0, good - bad * 2); s.ore += pay; s.oreAll += pay; s.paid = n;
+      breathe(LAYER_AIR); s.layer++; addLayer(s); emit('arrive', { r: n, c: 4, good, bad, pay }); begin(n); settle();
+    }
+    function boom(t) {
+      t.mine = false; t.boom = true; openOne(t); s.hits++; 
+      if (own('fuse') && s.fuse) { s.fuse = false; emit('dud', { r: t.r, c: t.c }); return; }
+      const n = blast(); s.air -= n; s.cause = 'a mine took the last of your air';
+      emit('boom', { r: t.r, c: t.c, n });
+      if (s.air <= 0) out();
+    }
+    function out() {
+      if (own('reserve')) { s.gear.reserve = 0; s.used = true; s.air = 40; emit('revive', {}); return; }
+      s.air = 0; s.phase = 'over'; emit('over', {});
+    }
+    function hit(t) { if (t.mine) boom(t); else openOne(t); }
+
+    function dig(r, c) {
+      const t = at(s.g, r, c);
+      if (s.phase !== 'dig' || !t) return false;
+      if (t.open) return chord(t);
+      if (t.flag || !reach(s.g, t)) { emit('no', { r, c }); return false; }
+      for (const b of s.bugs) if (b.lay && b.lay.r === r && b.lay.c === c) { b.lay = null; b.wait = 3; }
+      s.idle = false; s.miner = { r, c }; emit('dig', { r, c }); hit(t); after(); return true;
+    }
+    function chord(t) {
+      const ns = near(s.g, t.r, t.c), n = count(s.g, t), shut = ns.filter(q => !q.open && !q.flag);
+      if (!n || !shut.length || ns.filter(q => q.flag).length !== n) { s.miner = { r: t.r, c: t.c }; return false; }
+      s.miner = { r: t.r, c: t.c }; emit('dig', { r: t.r, c: t.c });
+      for (const q of shut) if (s.phase === 'dig') hit(q);
+      after(); return true;
+    }
+    function flag(r, c) {
+      const t = at(s.g, r, c);
+      if (s.phase !== 'dig' || !t || t.open) return false;
+      t.flag = !t.flag; emit('flag', { r, c, on: t.flag }); return true;
+    }
+    function swat(id) {
+      const b = s.bugs.find(b => b.id === id);
+      if (s.phase !== 'dig' || !b) return false;
+      s.miner = { r: b.r, c: b.c }; b.hp--; b.lay = null; b.wait = 1.6;
+      emit('swat', { r: b.r, c: b.c, dead: b.hp <= 0 });
+      if (b.hp <= 0) {
+        s.bugs = s.bugs.filter(q => q !== b); s.swats++;
+        const n = b.kind === 'queen' ? 15 : 1; s.ore += n; s.oreAll += n; emit('ore', { r: b.r, c: b.c, n });
+        if (own('swatter')) breathe(4 * own('swatter'));
+      }
+      return true;
+    }
+    function use(id, r, c) {
+      if (s.phase !== 'dig' || !s.tools[id]) return false;
+      if (id === 'dynamite' || id === 'drill') {
+        const t = at(s.g, r, c);
+        if (!t || !(t.open || reach(s.g, t))) { emit('no', { r, c }); return false; }
+        const area = id === 'dynamite' ? [t, ...near(s.g, r, c)] : [0, 1, 2, 3].map(d => at(s.g, r + d, c)).filter(Boolean);
+        s.idle = false; s.tools[id]--; emit(id, { r, c });
+        s.bugs = s.bugs.filter(b => !area.some(q => q.r === b.r && q.c === b.c) || (s.swats++, false));
+        for (const q of area) if (!q.open) { q.mine = false; openOne(q); }
+        const last = area.reduce((a, q) => q.r > a.r ? q : a); s.miner = { r: last.r, c }; after(); return true;
+      }
+      if (id === 'canary') { if (!point()) return false; s.tools.canary--; return true; }
+      if (id === 'spray') { s.tools.spray--; s.bugs = []; s.quiet = 25; emit('spray', {}); return true; }
+      return false;
+    }
+    // Nobody is ever forced to guess: with nothing provable near the bottom, the canary marks a safe tile for free.
+    const lowest = () => s.g.t.reduce((m, t) => t.open ? Math.max(m, t.r) : m, 0);
+    function point() {
+      const known = prove(s.g, lowest() - 30).safe;
+      const front = s.g.t.filter(t => reach(s.g, t) && !t.tip).sort((a, b) => b.r - a.r);
+      let t = front.find(t => !t.mine && !t.flag && !known.has(t.r * W + t.c)) || front.find(t => !t.mine);
+      if (!t) { t = front[0]; if (!t) return false; t.mine = false; }
+      t.flag = false; t.tip = true; emit('tip', { r: t.r, c: t.c }); return true;
+    }
+    function hasMove() {
+      const { safe } = prove(s.g, lowest() - 30), low = lowest() - 4;
+      return s.g.t.some(t => t.r >= low && safe.has(t.r * W + t.c) && reach(s.g, t));
+    }
+
+    function stock() {
+      const pool = GEAR.filter(x => x.tool || own(x.id) < x.max && !(x.id === 'reserve' && s.used)), gearLeft = pool.some(x => !x.tool), o = [];
+      while (o.length < 4) { const x = pick(s, pool); if (!o.some(q => q.id === x.id) && !(gearLeft && o.length === 3 && o.every(q => GEAR.find(z => z.id === q.id).tool) && x.tool)) o.push({ id: x.id, sold: false }); }
+      s.offers = [{ id: 'air', sold: false }, ...o];
+    }
+    const item = id => id === 'air' ? { id, name: 'Air bottle', text: 'Breathe in 30 air right now.', cost: 6 } : GEAR.find(x => x.id === id);
+    const price = id => { const x = item(id); return x.cost + (x.max ? own(id) * 6 : 0) + s.layer * (id === 'air' ? 1 : 0); };
+    function buy(k) {
+      const o = s.offers[k];
+      if (s.phase !== 'dig' || !o || o.sold || s.ore < price(o.id)) return false;
+      s.ore -= price(o.id); o.sold = true; const x = item(o.id);
+      if (o.id === 'air') breathe(30);
+      else if (x.tool) s.tools[x.tool] += x.n;
+      else { s.gear[o.id] = own(o.id) + 1; if (o.id === 'tank') { s.cap += 20; s.air = s.cap; } }
+      emit('buy', {}); return true;
+    }
+    function reroll() { if (s.phase !== 'dig' || s.ore < 3) return false; s.ore -= 3; const a = s.offers[0]; stock(); s.offers[0] = a; return true; }
+    function begin(row) {
+      s.fuse = !!own('fuse'); s.laid = 0; s.nextBug = def().every * .7; s.stuck = 0; stock();
+      for (let c = 0; c < W; c++) openOne(s.g.t[row * W + c]);
+      let k = 3 * own('detector');
+      for (const t of s.g.t.slice((row + 2) * W)) if (k && t.mine) { t.flag = true; k--; }
+      if (def().queen) spawn('queen', row);
+    }
+    function start() { if (s.phase !== 'ready') return; s.phase = 'dig'; s.idle = true; begin(0); settle(); emit('layer', {}); }
+
+    // ---- bugs: walk the tunnel, pick a wall tile, shake it for a while, then leave a mine in it
+    function spots(b) {
+      const low = lowest();
+      return near(s.g, b.r, b.c).filter(t => !t.open && !t.mine && !t.flag && !t.loot && !t.tip && t.r >= low - 5
+        && near(s.g, t.r, t.c).every(q => !q.open || count(s.g, q) < 5)
+        && !s.bugs.some(o => o.lay && o.lay.r === t.r && o.lay.c === t.c));
+    }
+    function spawn(kind, row) {
+      const open = s.g.t.filter(t => t.open && Math.abs(t.r - s.miner.r) + Math.abs(t.c - s.miner.c) > 2 && !s.bugs.some(b => b.r === t.r && b.c === t.c));
+      if (!open.length) return;
+      const low = lowest(), close = open.filter(t => t.r >= low - 6), t = row != null ? s.g.t[row * W + (s.miner.c < 4 ? 7 : 1)] : pick(s, close.length ? close : open);
+      const b = { id: s.bugId++, kind, r: t.r, c: t.c, pr: t.r, pc: t.c, hp: kind === 'queen' ? 3 : 1, wait: 1.2, lay: null, left: 0, laid: 0 };
+      s.bugs.push(b); emit('bug', { r: b.r, c: b.c, kind });
+    }
+    function moveBug(b, dt) {
+      if (b.lay) {
+        b.left -= dt; if (b.left > 0) return;
+        const t = at(s.g, b.lay.r, b.lay.c); b.lay = null; b.wait = 2.5;
+        if (t.open || t.flag || t.tip || t.mine) return;
+        t.mine = true; t.fresh = 4; b.laid++; s.laid++; s.stuck = 0; emit('laid', { r: t.r, c: t.c });
+        if (b.laid >= 3 && b.kind !== 'queen') { s.bugs = s.bugs.filter(q => q !== b); emit('gone', { r: b.r, c: b.c }); }
+        return;
+      }
+      b.wait -= dt; if (b.wait > 0) return;
+      const cap = 5 + s.layer, sp = s.laid < cap ? spots(b) : [];
+      if (sp.length && rnd(s) < .45) { const t = pick(s, sp); b.lay = { r: t.r, c: t.c }; b.full = b.left = 3.4 * (own('boots') ? 2 : 1); emit('laying', { r: t.r, c: t.c }); return; }
+      const go = near(s.g, b.r, b.c).filter(t => t.open && !s.bugs.some(o => o.r === t.r && o.c === t.c));
+      const low = lowest(), down = go.filter(t => t.r > b.r && b.r < low - 3), t = go.length && pick(s, down.length ? down : go);
+      b.pr = b.r; b.pc = b.c; if (t) { b.r = t.r; b.c = t.c; } b.wait = .55;
+    }
+
+    function tick(dt) {
+      if (s.phase !== 'dig' || s.idle) return; // the clock waits for the first dig
+      s.time += dt; s.air -= drain() * dt;
+      for (const t of s.g.t) if (t.fresh > 0) t.fresh = Math.max(0, t.fresh - dt);
+      if (s.air <= 0) { s.cause = 'your air ran out'; out(); if (s.phase !== 'dig') return; }
+      if (s.quiet > 0) s.quiet -= dt;
+      else if (def().bugs) {
+        s.nextBug -= dt;
+        if (s.nextBug <= 0) { s.nextBug = def().every; if (s.bugs.length < def().bugs + here().lap) spawn('layer'); }
+      }
+      for (const b of [...s.bugs]) moveBug(b, dt);
+      // Checked once per change, a moment after it, so the canary arrives as help and not as a spoiler.
+      if (s.stuck >= 0) { s.stuck += dt; if (s.stuck > 1) { if (!hasMove()) point(); s.stuck = -1; } }
+    }
+    return { s, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, drain, blast, def,
+      events() { const e = ev; ev = []; return e; } };
+  }
+  return { W, STRATA, GEAR, create, wrap, prove, count, near, reach, seen, at };
+})();
+if (typeof module !== 'undefined') module.exports = DeepDig;
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),W=9,cv=$('cv'),x=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// rock, lit edge, shade, side wall
+const PAL=[['#9a643b','#bd8452','#6d4227','#573320'],['#c4583c','#e07d58','#8f3826','#6e2a20'],['#a9973c','#cdbc5c','#776a24','#574d1b'],['#9355ad','#b87ed0','#66367c','#4a2559'],['#c86478','#e58d9b','#933f54','#6d2c3f'],['#566379','#76859d','#3a4456','#29303f']];
+const NUM=['','#8fd0ff','#8df0a0','#ffb199','#d9b3ff','#ffd966','#7ff0e4','#ffffff','#ffc0dc'];
+const touch=matchMedia('(pointer:coarse)').matches;if(touch)$('how').querySelectorAll('li').forEach(l=>l.textContent=l.textContent.replace('Click to dig, right-click or hold','Tap to dig, hold').replace('Click','Tap'));
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let G,s,vw=0,vh=0,cell=40,ox=0,top0=70,bot0=76,cam=-6,camTo=-6,hold=0,mode='dig',paused=false,muted=store.get('deepdig-mute')==='1',cur=null,parts=[],pops=[],shake=0,flash=0,miner={x:4,y:0},bugPos={},last=0,sayT=0,offer='',best=+store.get('deepdig-best')||0,clock=0;
+
+// ---- sound
+let ac;function beep(f,d=.08,type='triangle',v=.12,to){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch{}}
+
+// ---- layout
+function size(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;x.setTransform(d,0,0,d,0,0);cell=Math.floor(Math.min(54,(vw-16)/W));ox=Math.round((vw-cell*W)/2);aim(true)}
+const rows=()=>(vh-top0-bot0)/cell;
+const sx=c=>ox+c*cell,sy=r=>top0+(r-cam)*cell;
+function low(){let m=0;for(const t of s.g.t)if(t.open&&t.r>m)m=t.r;return m}
+// The view moves in steps, only once the tunnel nears the bottom, so tiles do not slide under the pointer.
+function aim(now){
+  if(s.phase==='ready')camTo=-(vh*.56-top0)/cell;
+  else{const n=rows(),L=low();if(now)camTo=-2.4;if(L>camTo+n-4.5)camTo=Math.max(-2.4,L-n*.42);camTo=Math.min(camTo,s.g.h-n)}
+  if(now)cam=camTo}
+
+// ---- drawing helpers
+const h2=(a,b)=>{let n=Math.imul(a*374761+b*668265+13,1274126177);n^=n>>>13;return((Math.imul(n,1103515245)^n>>>16)>>>0)/4294967296};
+const box=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+const dot=(a,b,r,f)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill()};
+const poly=(p,f)=>{x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=f;x.fill()};
+function rock(t,px,py,near){
+  const [m,l,d]=PAL[t.k],w=h2(t.r,t.c),z=cell;
+  x.fillStyle=d;x.fillRect(px,py,z,z);
+  box(px+1,py+1,z-2,z-4,z*.16);x.fillStyle=m;x.fill();
+  box(px+1,py+1,z-2,z*.16,z*.1);x.fillStyle=l;x.fill();
+  x.fillStyle=d;for(let k=0;k<3;k++){const a=h2(t.r*7+k,t.c*3),b=h2(t.c*5+k,t.r*11);box(px+z*(.15+a*.6),py+z*(.3+b*.45),z*(.07+w*.08),z*.06,2);x.fill()}
+  if(!near){x.fillStyle='#160b1466';x.fillRect(px,py,z,z)}
+}
+function ore(a,b,z){poly([[a-z*.26,b+z*.1],[a-z*.1,b-z*.22],[a+z*.04,b+z*.12]],'#1fae93');poly([[a-z*.05,b+z*.18],[a+z*.12,b-z*.26],[a+z*.27,b+z*.14]],'#3fe6c4');poly([[a+z*.06,b+z*.04],[a+z*.12,b-z*.26],[a+z*.15,b+z*.08]],'#d2fff4')}
+function bubble(a,b,z){const y=b+Math.sin(clock*2+a)*z*.03;for(const [p,q,r] of [[-.08,.05,.2],[.17,-.13,.12],[.18,.16,.08]]){dot(a+p*z,y+q*z,r*z,'#a9defa');dot(a+(p-r*.3)*z,y+(q-r*.35)*z,r*.35*z,'#fff')}}
+function flagAt(a,b,z){x.fillStyle='#160b1455';x.beginPath();x.ellipse(a,b+z*.27,z*.2,z*.06,0,0,7);x.fill();x.fillStyle='#fff1dc';x.fillRect(a-z*.12,b-z*.3,z*.07,z*.58);poly([[a-z*.05,b-z*.3],[a+z*.27,b-z*.15],[a-z*.05,b+z*.01]],'#ff5a4d')}
+function mine(a,b,z){x.strokeStyle='#120a11';x.lineWidth=z*.08;for(let k=0;k<4;k++){const q=k*Math.PI/4;x.beginPath();x.moveTo(a-Math.cos(q)*z*.32,b-Math.sin(q)*z*.32);x.lineTo(a+Math.cos(q)*z*.32,b+Math.sin(q)*z*.32);x.stroke()}dot(a,b,z*.23,'#2b1a28');dot(a-z*.07,b-z*.08,z*.06,'#fff1dc');dot(a+z*.05,b+z*.05,z*.07,'#ff5a4d')}
+function canary(a,b,z){const y=b-Math.abs(Math.sin(clock*5))*z*.08;poly([[a-z*.2,y],[a-z*.4,y+z*.14],[a-z*.12,y+z*.16]],'#e0a800');x.beginPath();x.ellipse(a-z*.02,y+z*.04,z*.22,z*.18,-.3,0,7);x.fillStyle='#ffd83d';x.fill();dot(a+z*.12,y-z*.13,z*.14,'#ffd83d');dot(a+z*.16,y-z*.16,z*.03,'#21141f');poly([[a+z*.24,y-z*.17],[a+z*.38,y-z*.1],[a+z*.23,y-z*.06]],'#ff8a3d')}
+function bug(b,a,y,z){
+  const q=b.kind==='queen',k=q?1.35:1,t=clock*14+b.id,sh=b.lay?Math.sin(clock*40)*z*.03:0;a+=sh;z*=k;
+  x.strokeStyle='#120a11';x.lineWidth=z*.05;for(const i of[-1,0,1])for(const m of[-1,1]){x.beginPath();x.moveTo(a+m*z*.12,y+i*z*.11);x.lineTo(a+m*z*.36,y+i*z*.17+Math.sin(t+i*2+m)*z*.05);x.stroke()}
+  x.beginPath();x.ellipse(a,y+z*.05,z*.23,z*.27,0,0,7);x.fillStyle=q?'#ffcf5a':'#ff6fae';x.fill();
+  x.save();x.clip();x.fillStyle=q?'#c98a1b':'#b83377';x.fillRect(a+z*.05,y-z*.3,z*.3,z*.7);x.fillRect(a-z*.02,y-z*.3,z*.04,z*.7);x.restore();
+  dot(a-z*.11,y+z*.02,z*.05,'#fff1dc');dot(a+z*.1,y+z*.14,z*.045,'#fff1dc');dot(a,y-z*.24,z*.14,'#3a1230');dot(a-z*.06,y-z*.27,z*.045,'#fff');dot(a+z*.06,y-z*.27,z*.045,'#fff');
+  if(q){poly([[a-z*.14,y-z*.34],[a-z*.16,y-z*.52],[a-z*.05,y-z*.42],[a,y-z*.56],[a+z*.05,y-z*.42],[a+z*.16,y-z*.52],[a+z*.14,y-z*.34]],'#3fe6c4');for(let i=0;i<b.hp;i++)dot(a+(i-1)*z*.14,y+z*.42,z*.045,'#ff5a4d')}
+}
+function digger(a,b,z){
+  const k=calm?0:Math.sin(clock*3)*z*.015;b+=k;
+  x.fillStyle='#0006';x.beginPath();x.ellipse(a,b+z*.4-k,z*.26,z*.07,0,0,7);x.fill();
+  x.save();x.translate(a+z*.26,b+z*.04);x.rotate(hold>0?-.9+hold*5:.3);x.fillStyle='#b98352';x.fillRect(-z*.03,-z*.3,z*.06,z*.5);x.beginPath();x.moveTo(-z*.24,-z*.2);x.quadraticCurveTo(0,-z*.44,z*.24,-z*.2);x.quadraticCurveTo(0,-z*.31,-z*.24,-z*.2);x.fillStyle='#dfe6ee';x.fill();x.restore();
+  box(a-z*.19,b+z*.02,z*.38,z*.34,z*.09);x.fillStyle='#3d74c9';x.fill();x.fillStyle='#2b559a';x.fillRect(a+z*.04,b+z*.06,z*.14,z*.26);
+  dot(a,b-z*.08,z*.18,'#f0b88c');x.beginPath();x.arc(a,b-z*.02,z*.17,.1,3.04);x.fillStyle='#8a3f22';x.fill();dot(a-z*.06,b-z*.09,z*.025,'#21141f');dot(a+z*.07,b-z*.09,z*.025,'#21141f');
+  x.beginPath();x.arc(a,b-z*.14,z*.21,Math.PI,0);x.fillStyle='#ffd23f';x.fill();box(a-z*.26,b-z*.17,z*.52,z*.06,z*.03);x.fillStyle='#e0a800';x.fill();dot(a,b-z*.24,z*.075,'#fffbe0');
+}
+function walls(){
+  // side rock, with bands and stones so a wide screen shows a cutaway
+  for(const [i,q] of s.g.layers.entries()){const e=s.g.layers[i+1]?.start??s.g.h,y=sy(q.start),b=sy(e);if(y>vh||b<0)continue;
+    x.fillStyle=PAL[q.kind][3];x.fillRect(0,y,vw,b-y+1);
+    if(ox>30)for(let r=Math.max(q.start,Math.floor(cam)-4);r<e;r++){const py=sy(r);if(py>vh)break;for(const side of[0,1])
+      for(let k=0;k<Math.ceil(ox/90);k++){const a=h2(r,k+side*9),b=h2(k*3+side,r);if(a>.55)continue;const px=side?vw-(k+b)*90:(k+b)*90;if(px>ox-30&&px<ox+cell*W+30)continue;
+        x.fillStyle=PAL[q.kind][2]+(a>.3?'88':'dd');box(px,py+b*cell*.6,24+a*90,10+b*16,9);x.fill()}
+      if(r%5===0&&ox>70){x.fillStyle='#fff1dcaa';x.font='700 14px Figtree,sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(r+' m',ox-20,py+cell/2);x.fillRect(ox-14,py+cell/2-1,8,2)}}}
+}
+function gallery(y){ // timbered row where one layer meets the next
+  x.fillStyle='#21141f';x.fillRect(ox-8,y,cell*W+16,cell);x.fillStyle='#8a5a36';x.fillRect(ox-8,y,cell*W+16,cell*.12);x.fillStyle='#5e3a22';x.fillRect(ox-8,y+cell*.12,cell*W+16,3);
+  for(const c of[0,3,6,9]){x.fillStyle='#8a5a36';x.fillRect(sx(c)-cell*.05,y,cell*.1,cell);if(c<9){const a=sx(c)+cell*1.5;x.strokeStyle='#5e3a22';x.lineWidth=2;x.beginPath();x.moveTo(a,y);x.lineTo(a,y+cell*.24);x.stroke();dot(a,y+cell*.32,cell*.24,'#ffd98a33');dot(a,y+cell*.32,cell*.1,'#ffe9b0')}}}
+function surface(){
+  const y=sy(0);if(y<0)return;x.save();x.beginPath();x.rect(0,0,vw,y+cell*.06);x.clip();const g=x.createLinearGradient(0,0,0,y);g.addColorStop(0,'#ff9d6c');g.addColorStop(1,'#ffdca0');x.fillStyle=g;x.fillRect(0,0,vw,y);
+  dot(vw*.76,y-cell*1.3,cell*1.5,'#fff1c9');
+  const hill=(k,b,f)=>{x.beginPath();x.moveTo(0,y);for(let i=0;i<=24;i++)x.lineTo(vw*i/24,y-b-Math.sin(i*.6+k)*b*.35-Math.sin(i*1.7+k)*b*.12);x.lineTo(vw,y);x.fillStyle=f;x.fill()};
+  hill(1,cell*1.9,'#ec8462');hill(4,cell*1.1,'#b9576a');
+  // mine head
+  const a=vw/2,u=cell;x.strokeStyle='#3a1c33';x.lineWidth=u*.13;x.lineCap='round';
+  const line=(p,q,m,n)=>{x.beginPath();x.moveTo(a+p*u,y-q*u);x.lineTo(a+m*u,y-n*u);x.stroke()};
+  const k=Math.min(1,y/cell/8.6);line(-1.3,0,-.4,3.4*k);line(1.3,0,.4,3.4*k);line(-.4,3.4*k,.4,3.4*k);line(-1.05,1*k,.75,2.1*k);line(1.05,1*k,-.75,2.1*k);line(.4,3.2*k,3,0);
+  x.lineWidth=u*.09;x.beginPath();x.arc(a,y-3.6*k*u,u*.5,0,7);x.stroke();for(let i=0;i<3;i++){const q=i*1.05+(calm?0:clock*.6);x.beginPath();x.moveTo(a-Math.cos(q)*u*.5,y-3.6*k*u-Math.sin(q)*u*.5);x.lineTo(a+Math.cos(q)*u*.5,y-3.6*k*u+Math.sin(q)*u*.5);x.stroke()}
+  x.fillStyle='#3a1c33';x.fillRect(a+2.3*u,y-1.3*u,1.9*u,1.3*u);poly([[a+2.1*u,y-1.25*u],[a+3.25*u,y-2.1*u],[a+4.4*u,y-1.25*u]],'#2b1526');x.fillStyle='#ffe9b0';x.fillRect(a+2.7*u,y-.9*u,u*.4,u*.4);x.fillRect(a+3.45*u,y-.9*u,u*.4,u*.4);
+  x.fillStyle='#5b7a35';x.fillRect(0,y-u*.18,vw,u*.24);for(let i=0;i<vw/14;i++)poly([[i*14,y-u*.1],[i*14+4,y-u*(.25+h2(i,2)*.2)],[i*14+8,y-u*.1]],'#7fa044');x.restore();
+}
+function shaft(){
+  const g=s.g,live=s.phase!=='ready',n0=Math.max(0,Math.floor(cam)-3),n1=Math.min(g.h-1,Math.ceil(cam+vh/cell));
+  const open=(r,c)=>{const q=DeepDig.at(g,r,c);return q&&q.open};
+  for(let r=n0;r<=n1;r++){if(g.t[r*W].beam)gallery(sy(r));for(let c=0;c<W;c++){
+    const t=g.t[r*W+c],a=sx(c),b=sy(r),mx=a+cell/2,my=b+cell/2;if(t.beam&&!t.open)continue;
+    if(t.open){
+      if(!t.beam){x.fillStyle=(r+c)%2?'#21141f':'#271924';x.fillRect(a,b,cell,cell);if(!open(r-1,c)){x.fillStyle='#0b060b88';x.fillRect(a,b,cell,cell*.14)}}
+      if(t.boom){x.fillStyle='#ff5a4d33';x.beginPath();x.arc(mx,my,cell*.42,0,7);x.fill()}
+      const n=live?DeepDig.count(g,t):0;
+      if(n){x.fillStyle=NUM[n];x.font=`400 ${cell*.5}px 'Bowlby One',Figtree,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,mx,my+cell*(t.beam?.12:.03))}
+    }else{
+      const nr=DeepDig.reach(g,t),b0=s.bugs.find(q=>live&&q.lay&&q.lay.r===r&&q.lay.c===c),j=b0&&!calm?Math.sin(clock*45)*2:0;
+      rock(t,a+j,b,nr&&live);
+      if(t.loot&&DeepDig.seen(g,t))(t.loot==='ore'?ore:bubble)(mx+j,my,cell);
+      if(b0){x.strokeStyle='#ff6fae';x.lineWidth=4;x.beginPath();x.arc(mx,my,cell*.32,-1.57,-1.57+6.28*(1-b0.left/b0.full));x.stroke();dot(mx,my,cell*.1,'#ff6fae')}
+      if(t.fresh>0){x.globalAlpha=Math.min(1,t.fresh);box(a+4,b+4,cell-8,cell-10,cell*.14);x.strokeStyle='#ff6fae';x.lineWidth=3;x.setLineDash([5,4]);x.stroke();x.setLineDash([]);x.globalAlpha=1}
+      if(t.tip)canary(mx,my,cell);
+      if(s.phase==='over'&&live&&t.mine)mine(mx,my,cell);
+      if(t.flag&&!(s.phase==='over'&&t.mine)){flagAt(mx,my,cell);if(s.phase==='over'){x.strokeStyle='#ff5a4d';x.lineWidth=4;x.beginPath();x.moveTo(a+8,b+8);x.lineTo(a+cell-8,b+cell-8);x.stroke()}}
+      if(t.flag&&s.phase==='over'&&t.mine){x.strokeStyle='#3fe6c4';x.lineWidth=3;box(a+3,b+3,cell-6,cell-8,6);x.stroke()}
+    }}}
+}
+function draw(){
+  x.save();x.fillStyle='#21141f';x.fillRect(0,0,vw,vh);
+  if(shake>0&&!calm)x.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
+  walls();if(sy(0)>0)surface();shaft();
+  if(s.phase!=='ready'){
+    const a=sx(miner.x)+cell/2,b=sy(miner.y)+cell/2;x.globalCompositeOperation='lighter';const g=x.createRadialGradient(a,b,0,a,b,cell*3.4);g.addColorStop(0,'#ffdf9a40');g.addColorStop(1,'#ffdf9a00');x.fillStyle=g;x.fillRect(a-cell*4,b-cell*4,cell*8,cell*8);x.globalCompositeOperation='source-over';
+    // The miner stands small in a corner of the tile when it holds a number, so the number stays readable.
+    const mt=DeepDig.at(s.g,s.miner.r,s.miner.c),n=mt&&DeepDig.count(s.g,mt);if(n)digger(a+cell*.27,b+cell*.2,cell*.56);else digger(a,b,cell*.95);
+    for(const q of s.bugs){const p=bugPos[q.id]||{x:q.c,y:q.r};bug(q,sx(p.x)+cell/2,sy(p.y)+cell/2,cell)}
+    if(cur){x.strokeStyle='#fff';x.lineWidth=3;box(sx(cur.c)+2,sy(cur.r)+2,cell-4,cell-4,6);x.stroke()}
+  }
+  for(const p of parts){x.globalAlpha=Math.max(0,p.l/p.m);x.fillStyle=p.f;x.fillRect(sx(p.x),sy(p.y),p.z,p.z)}
+  x.globalAlpha=1;x.textAlign='center';x.textBaseline='middle';
+  for(const p of pops){x.globalAlpha=Math.min(1,p.l*2);x.font="400 18px 'Bowlby One',Figtree,sans-serif";x.lineWidth=5;x.strokeStyle='#21141f';x.lineJoin='round';const a=Math.max(50,Math.min(vw-50,sx(p.x)+cell/2)),b=sy(p.y)-(1-p.l)*22;x.strokeText(p.s,a,b);x.fillStyle=p.f;x.fillText(p.s,a,b)}
+  x.globalAlpha=1;x.restore();
+  const danger=s.phase==='dig'&&s.air<20?(.25+.15*Math.sin(clock*5)):0,v=Math.max(danger,flash);
+  if(v>0){const g=x.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.35,vw/2,vh/2,Math.max(vw,vh)*.7);g.addColorStop(0,'#ff3b2f00');g.addColorStop(1,`rgba(255,59,47,${v})`);x.fillStyle=g;x.fillRect(0,0,vw,vh)}
+}
+
+// ---- events from the rules
+const burst=(r,c,f,n)=>{if(!calm)for(let i=0;i<n;i++){const l=.3+Math.random()*.4;parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*7,vy:-Math.random()*6,z:2+Math.random()*5,l,m:l,f})}};
+const pop=(r,c,t,f)=>pops.push({x:c,y:r,s:t,f,l:1});
+function say(h,t,ms=2600){const e=$('say');e.replaceChildren();if(h){const b=document.createElement('strong');b.textContent=h;e.append(b)}e.append(t);e.classList.add('on');sayT=ms/1000}
+let taught=store.get('deepdig-taught')||'';const teach=(k,t)=>{if(!taught.includes(k)){taught+=k;store.set('deepdig-taught',taught);say('',t,4200)}};
+function events(){
+  // A wide opening can collect a lot at once, so gains are shown as one total each.
+  const all=G.events(),sum={};for(const e of all)if(e.t==='ore'||e.t==='air'){const q=sum[e.t]||(sum[e.t]={...e,n:0});q.n+=e.n}
+  if(sum.ore)pop(sum.ore.r,sum.ore.c,'+'+sum.ore.n+' ore','#3fe6c4');if(sum.air)pop(sum.air.r+(sum.ore?.6:0),sum.air.c,'+'+sum.air.n+' air','#c9efff');
+  for(const e of all){const k=PAL[(DeepDig.at(s.g,e.r,0)||s.g.t[0]).k];
+    if(e.t==='dig'){burst(e.r,e.c,k[1],7);beep(170+Math.random()*50,.06,'square',.05,90);hold=.2}
+    if(e.t==='ore'){beep(880,.12,'triangle',.08,1320)}
+    if(e.t==='air'){beep(420,.25,'sine',.12,760)}
+    if(e.t==='boom'){pop(e.r,e.c,'-'+e.n+' air','#ff8a7d');burst(e.r,e.c,'#ff5a4d',34);shake=.6;flash=.55;beep(120,.5,'sawtooth',.2,35)}
+    if(e.t==='dud'){pop(e.r,e.c,'Fuse cut!','#3fe6c4');beep(300,.2)}
+    if(e.t==='dynamite'||e.t==='drill'){burst(e.r,e.c,'#ffd23f',40);shake=.4;beep(90,.4,'sawtooth',.16,40)}
+    if(e.t==='flag')beep(e.on?620:420,.05);
+    if(e.t==='bug'){beep(260,.2,'sawtooth',.05,340);if(e.kind!=='queen')teach('b','A cave bug! '+(touch?'Tap':'Click')+' it before it lays a mine in your wall.')}
+    if(e.t==='laying')beep(200,.1,'sawtooth',.03);
+    if(e.t==='laid'){pop(e.r,e.c,'New mine!','#ff9dcb');beep(150,.3,'square',.08,75);teach('l','The bug laid a mine. The numbers around it just changed.')}
+    if(e.t==='swat'){burst(e.r,e.c,'#ff6fae',16);beep(e.dead?500:360,.09,'square',.09,180)}
+    if(e.t==='tip'){beep(1500,.09,'sine',.1,2000);setTimeout(()=>beep(1700,.12,'sine',.1,2300),110);teach('c','Nothing here can be worked out, so the canary found you a safe tile.');if(e.r<camTo||e.r>camTo+rows()-1)camTo=Math.max(-2.4,e.r-rows()*.5)}
+    if(e.t==='no')beep(110,.07,'square',.04);
+    if(e.t==='spray')say('','Bugs gone for 25 seconds.');
+    if(e.t==='revive')say('Reserve bottle!','You wake up with 40 air.');
+    if(e.t==='buy')beep(700,.12,'triangle',.1,1050);
+    if(e.t==='layer'){const d=G.def();say(d.name,d.note+' Air starts running when you dig.',4500);aim(true)}
+    if(e.t==='arrive'){const d=G.def();beep(520,.15);setTimeout(()=>beep(780,.25),140);say(d.name,`+30 air${e.pay?`, +${e.pay} ore for your flags`:''}. ${d.note}`,4000)}
+    if(e.t==='over'){over()}
+  }
+}
+
+// ---- panels
+const IC={
+  dig:'<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 9C10 2 18 3 23 10M14 6 6 23"/></svg>',
+  flag:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M6 3h2.6v20H6zM9 4l13 5-13 6z"/></svg>',
+  dynamite:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M4 11h4v12H4zM9 11h4v12H9zM14 11h4v12h-4z"/><path d="M11 10c0-5 5-6 9-6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="4" r="2.6"/></svg>',
+  drill:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M7 2h12v7H7zM8 11h10l-1 4H9zM9.500 16.500h7l-1 3h-5zM11.300 21h3.400L13 25z"/></svg>',
+  canary:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M2 19c5 0 6-3 7-7 1-5 4-8 8-8 3 0 4 2 4 3l4 2-4 2c0 8-5 11-10 11-4 0-7-1-9-3z"/></svg>',
+  gear:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M9 7V4h8v3h6v6H3V7zM11 7h4V6h-4zM3 15h8v2h4v-2h8v7H3z"/></svg>',
+  spray:'<svg viewBox="0 0 26 26" fill="currentColor"><path d="M10 10h9v14h-9zM11 5h6v4h-6zM3 3h2.500v2.500H3zM3 8h2.500v2.500H3zM7 5.500h2.500V8H7z"/></svg>'};
+const NAME={dig:'Dig',flag:'Flag',dynamite:'TNT',drill:'Drill',canary:'Canary',spray:'Spray',gear:'Gear'};
+$('belt').innerHTML=Object.keys(IC).map(k=>`<button id="b-${k}" aria-label="${NAME[k]}" title="${NAME[k]}">${IC[k]}<span>${NAME[k]}</span>${k==='dig'||k==='flag'||k==='gear'?'':'<i></i>'}</button>`).join('');
+for(const k in IC)$('b-'+k).onclick=()=>tool(k);
+function tool(k){
+  if(s.phase!=='dig'||paused)return;if(k==='gear'){shop();return}
+  if(k==='canary'||k==='spray'){G.use(k);events();hud();return}
+  if((k==='dynamite'||k==='drill')&&!s.tools[k])return;
+  mode=mode===k?'dig':k;if(mode==='dynamite')say('','Pick the middle of a 3 by 3 patch beside your tunnel.');if(mode==='drill')say('','Pick a tile beside your tunnel to bore down from.');hud()}
+function hud(){
+  const on=s.phase!=='ready';$('hud').hidden=$('belt').hidden=!on;$('pause').hidden=s.phase!=='dig';$('title').hidden=$('how').hidden=on;
+  const f=Math.max(0,s.air/s.cap);$('fill').style.transform=`scaleX(${f})`;$('stats').classList.toggle('low',s.air<20);
+  const set=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};
+  set('airt',Math.ceil(s.air)+' air');set('dep',String(s.depth));set('oren',String(s.ore));
+  for(const k in IC){const b=$('b-'+k);if(k==='gear')b.classList.toggle('can',s.offers.some(o=>!o.sold&&s.ore>=G.price(o.id)));else if(k!=='canary'&&k!=='spray')b.setAttribute('aria-pressed',mode===k);if(k in s.tools){b.disabled=!s.tools[k];const i=b.querySelector('i');if(i.textContent!==String(s.tools[k]))i.textContent=s.tools[k]}}}
+function shop(){
+  mode='dig';paused=true;$('say').classList.remove('on');$('camp').hidden=false;
+  $('offers').innerHTML=s.offers.map((o,i)=>{const t=G.item(o.id),c=G.price(o.id);return`<button id="o${i}" ${o.sold||s.ore<c?'disabled':''}>${t.name}<span>${t.text}</span><em>${o.sold?'Sold':c}</em></button>`}).join('');
+  s.offers.forEach((o,i)=>$('o'+i).onclick=()=>{if(G.buy(i)){events();shop();hud();($('o'+i).disabled?$('leave'):$('o'+i)).focus({preventScroll:true})}});
+  $('reroll').textContent='New stock, 3 ore';$('reroll').disabled=s.ore<3;hud()}
+function unshop(){$('camp').hidden=true;paused=false;cv.focus()}
+function over(){
+  const nb=s.depth>best;if(nb){best=s.depth;store.set('deepdig-best',best)}beep(300,.8,'triangle',.15,70);
+  $('ot').textContent=`You reached ${s.depth} m`;$('op').textContent=`In the ${G.def().name.toLowerCase()}, ${s.cause}. `+(nb?'That is your deepest dig.':`Your best is ${best} m.`);
+  const m=Math.floor(s.time/60),q=String(Math.floor(s.time%60)).padStart(2,'0');
+  $('os').innerHTML=[['Ore dug',s.oreAll],['Bugs swatted',s.swats],['Mines hit',s.hits],['Time',m+':'+q]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const was=G;setTimeout(()=>{if(G===was)$('over').hidden=false},1500)}
+function hush(){$('mute').innerHTML=`<svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h4l5-4v14l-5-4H2z"/>${muted?'<path d="m13 7 5 6m0-6-5 6" stroke="currentColor" stroke-width="2"/>':'<path d="M13 6q4 4 0 8M15.500 4q6 6 0 12" fill="none" stroke="currentColor" stroke-width="2"/>'}</svg>`;$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')}
+function pause(v){if(s.phase!=='dig'||!$('camp').hidden)return;paused=v;$('held').hidden=!v}
+$('start').onclick=()=>{G.start();events();hud();cv.focus()};
+$('leave').onclick=unshop;
+$('reroll').onclick=()=>{G.reroll();shop()};
+$('again').onclick=()=>{$('over').hidden=true;fresh();G.start();events();hud();cv.focus()};
+$('pause').onclick=()=>pause(true);$('resume').onclick=()=>{pause(false);cv.focus()};
+$('mute').onclick=()=>{muted=!muted;store.set('deepdig-mute',muted?'1':'0');hush();beep(600)};
+addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+
+// ---- input
+const tileAt=(a,b)=>({r:Math.floor((b-top0)/cell+cam),c:Math.floor((a-ox)/cell)});
+function act(p,alt,px,py){
+  if(s.phase!=='dig'||paused)return;cur=null;
+  if(px!=null&&!alt&&mode!=='dynamite'&&mode!=='drill'){ // bugs get a generous hit area
+    const b=s.bugs.map(b=>{const q=bugPos[b.id]||{x:b.c,y:b.r};return{b,d:Math.hypot(sx(q.x)+cell/2-px,sy(q.y)+cell/2-py)}}).sort((a,b)=>a.d-b.d)[0];
+    if(b&&b.d<cell*.62){G.swat(b.b.id);events();hud();return}}
+  const t=DeepDig.at(s.g,p.r,p.c);if(!t)return;
+  if(alt)G.flag(p.r,p.c);
+  else if(mode==='flag')t.open?G.dig(p.r,p.c):G.flag(p.r,p.c);
+  else if(mode==='dig')G.dig(p.r,p.c);
+  else if(G.use(mode,p.r,p.c))mode='dig';
+  events();if(s.phase==='dig')aim();hud()}
+let press=null;
+cv.onpointerdown=e=>{cv.focus({preventScroll:true});if(press)return;
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,p:tileAt(e.clientX,e.clientY),cam,drag:false,b:e.button};
+  if(e.button===2){act(press.p,true);press.done=true;return}
+  if(e.pointerType!=='mouse')press.t=setTimeout(()=>{if(press&&!press.drag){press.done=true;act(press.p,true);navigator.vibrate?.(20)}},330);
+  try{cv.setPointerCapture(e.pointerId)}catch{}};
+cv.onpointermove=e=>{if(!press||press.id!==e.pointerId||s.phase==='ready')return;const d=e.clientY-press.y;
+  if(!press.drag&&!press.done&&Math.hypot(d,e.clientX-press.x)>14){press.drag=true;clearTimeout(press.t)}
+  if(press.drag)scroll(press.cam-d/cell)};
+cv.onpointerup=e=>{if(!press||press.id!==e.pointerId)return;clearTimeout(press.t);const q=press;press=null;if(!q.done&&!q.drag&&q.b===0)act(q.p,false,q.x,q.y)};
+cv.onpointercancel=()=>{if(press)clearTimeout(press.t);press=null};
+cv.oncontextmenu=e=>e.preventDefault();
+function scroll(v){cam=camTo=Math.max(-2.4,Math.min(v,s.g.h-rows()))}
+cv.addEventListener('wheel',e=>{e.preventDefault();if(s.phase!=='ready')scroll(cam+e.deltaY/cell/2)},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),b=e.target.closest?.('button');
+  if(!$('camp').hidden){if(k==='escape'||k==='g'){e.preventDefault();unshop()}return}
+  if(k==='p'||k==='escape'){pause(!paused);return}if(k==='m'){$('mute').click();return}
+  if(s.phase!=='dig'||paused)return;
+  const mv={arrowup:[-1,0],arrowdown:[1,0],arrowleft:[0,-1],arrowright:[0,1]}[k],i='1234'.indexOf(k);
+  if(mv){e.preventDefault();const o=cur||s.miner;cur={r:Math.max(0,Math.min(s.g.h-1,o.r+mv[0])),c:Math.max(0,Math.min(W-1,o.c+mv[1]))};if(cur.r<camTo+1)camTo=Math.max(-2.4,cur.r-2);if(cur.r>camTo+rows()-2)camTo=cur.r-rows()+3;return}
+  if(k==='g'){shop();return}
+  if(i>=0){tool(['dynamite','drill','canary','spray'][i]);return}
+  if((k==='enter'||k===' ')&&!b||k==='f'){e.preventDefault();if(!cur)return;const o=cur;const q=s.bugs.find(q=>q.r===o.r&&q.c===o.c);if(q&&k!=='f'){G.swat(q.id);events();hud()}else act(o,k==='f');cur=s.phase==='dig'?o:null}});
+
+// ---- loop
+function frame(t){
+  const dt=Math.min(.1,(t-last)/1000||0);last=t;
+  if(!paused){clock+=dt;const was=s.phase;G.tick(dt);events();if(was==='dig')hud();
+    const e=1-Math.exp(-dt*14);miner.x+=(s.miner.c-miner.x)*e;miner.y+=(s.miner.r-miner.y)*e;cam+=(camTo-cam)*(1-Math.exp(-dt*9));
+    for(const b of s.bugs){const p=bugPos[b.id]||(bugPos[b.id]={x:b.c,y:b.r});p.x+=(b.c-p.x)*e*.6;p.y+=(b.r-p.y)*e*.6}
+    for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=18*dt}parts=parts.filter(p=>p.l>0);
+    for(const p of pops)p.l-=dt*.9;pops=pops.filter(p=>p.l>0);
+    shake=Math.max(0,shake-dt*1.6);flash=Math.max(0,flash-dt);hold=Math.max(0,hold-dt);
+    if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on')}
+  draw();requestAnimationFrame(frame)}
+function fresh(){G=DeepDig.create(Math.random()*2**31|0);s=G.s;mode='dig';cur=null;parts=[];pops=[];bugPos={};miner={x:4,y:0};aim(true)}
+function boot(d){
+  if(d&&d.s&&d.s.g&&d.s.g.layers&&d.s.phase!=='over'){G=DeepDig.wrap(d.s);s=G.s;miner={x:s.miner.c,y:s.miner.r}}else fresh();
+  size();hush();hud();if(s.phase==='dig')pause(true);requestAnimationFrame(frame)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));
+addEventListener('resize',size);
+window.__dig=()=>({G,s,tile:(r,c)=>[sx(c)+cell/2,sy(r)+cell/2]});
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
