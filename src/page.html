@@ -69,7 +69,7 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
 #top button{width:44px;background:#21141fcc;display:grid;place-items:center;padding:0}
 #top svg{width:20px;height:20px}
 @media(max-width:560px){#top{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:8px;grid-auto-flow:column}#title p{font-size:16px}#title .home{gap:6px}.stay button{padding:10px 12px;font-size:16px;white-space:nowrap}.home button:not(.go){padding:8px 9px;font-size:15px}.home .go{padding:12px 18px;font-size:18px}body:has(#how:not([hidden])) #top{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.offer button{padding:8px 12px}.sheet>div{padding:18px}}
-@media(max-height:620px){#how li:nth-child(n+4){display:none}}
+@media(max-height:620px),(max-width:340px) and (max-height:760px){#how li:nth-child(n+4){display:none}}
 </style>
 </head>
 <body>
@@ -87,6 +87,7 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
   <li>You can only dig next to your tunnel. Air bubbles are always safe.</li>
   <li>Cave bugs lay new mines in the walls. Click a bug to swat it.</li>
   <li>If nothing can be worked out, the canary shows you a safe tile.</li>
+  <li>Where the shaft splits, pick a door. Risky tunnels pay more. Cracked veins pay more each hit, until they cave in.</li>
   <li>Ore and treasure are buried out of sight. Spend ore on gear any time. The shaft never ends.</li>
 </ul></div>
 <div id="camp" class="sheet" hidden><div><h2>Gear</h2><p>Your air is holding while you shop. New stock arrives with every layer.</p><div class="offer" id="offers"></div><div id="owned"></div><div class="row stay"><button id="reroll"></button><button class="go" id="leave">Keep digging</button></div></div></div>
@@ -154,11 +155,34 @@ function surface(){
   x.fillStyle='#3a1c33';x.fillRect(a+2.3*u,y-1.3*u,1.9*u,1.3*u);poly([[a+2.1*u,y-1.25*u],[a+3.25*u,y-2.1*u],[a+4.4*u,y-1.25*u]],'#2b1526');x.fillStyle='#ffe9b0';x.fillRect(a+2.7*u,y-.9*u,u*.4,u*.4);x.fillRect(a+3.45*u,y-.9*u,u*.4,u*.4);
   x.fillStyle='#5b7a35';x.fillRect(0,y-u*.18,vw,u*.24);for(let i=0;i<vw/14;i++)poly([[i*14,y-u*.1],[i*14+4,y-u*(.25+h2(i,2)*.2)],[i*14+8,y-u*.1]],'#7fa044');x.restore();
 }
+// ---- forks: bedrock, rubble, cracked veins and the two doors
+function solid(t,a,b){
+  const p=PAL[t.k],z=cell,e=h2(t.r,t.c);x.fillStyle=p[3];x.fillRect(a,b,z,z);
+  if(t.sealed){for(let i=0;i<5;i++){const q=h2(t.r*5+i,t.c),w=h2(t.c*7+i,t.r),m=z*(.18+q*.1);box(a+w*(z-m*1.5),b+((i*.21+q*.16)%.8)*z,m*1.5,m,m*.35);x.fillStyle=i%2?p[2]:'#21141f77';x.fill()}}
+  else{box(a+1.5,b+1.5,z-3,z-3,z*.1);x.fillStyle=p[2]+'77';x.fill();x.strokeStyle='#21141f66';x.lineWidth=2;x.beginPath();x.moveTo(a+z*(.2+e*.3),b+3);x.lineTo(a+z*(.35+e*.3),b+z*.5);x.lineTo(a+z*(.15+e*.5),b+z-3);x.stroke()}
+  if(t.solid!=='vein')return;
+  const v=G.veinAt(t),near=G.near(t).some(q=>q.open);
+  box(a+2,b+2,z-4,z-4,z*.14);x.fillStyle='#21141f';x.fill();x.strokeStyle=near?'#ffd23f':'#a8842c';x.lineWidth=2.5;x.stroke();
+  x.strokeStyle='#3fe6c455';x.lineWidth=2;x.beginPath();x.moveTo(a+z*.2,b+4);x.lineTo(a+z*.4,b+z*.45);x.lineTo(a+z*.25,b+z-5);x.moveTo(a+z*.4,b+z*.45);x.lineTo(a+z*.85,b+z*.6);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';x.font="400 16px 'Bowlby One',Figtree,sans-serif";x.fillStyle='#3fe6c4';x.fillText('+'+v.pay,a+z/2,b+z*.33);
+  x.font='800 13px Figtree,sans-serif';x.fillStyle=v.risk?'#ffb0a6':'#fff1dc';x.fillText(Math.round(v.risk*100)+'%',a+z/2,b+z*.72)}
+function wrapText(t,w){const out=[''];for(const q of t.split(' ')){const n=out.length-1,l=out[n]?out[n]+' '+q:q;if(out[n]&&x.measureText(l).width>w)out.push(q);else out[n]=l}return out}
+function gate(f,side){
+  const q=DeepDig.TUNNELS.find(t=>t.id===f.ids[side]),a=sx(side?5:0),b=sy(f.top-2),w=cell*4,h=cell*2,tone=q.risky?'#ff8a7d':'#8df0a0';
+  x.fillStyle='#21141f';x.fillRect(a,b,w,h);
+  for(let i=0;i<8;i++){x.fillStyle=i%2?'#6b4226':'#77492b';x.fillRect(a+i*w/8,b,w/8,h)}
+  x.fillStyle='#4a2c1a';x.fillRect(a,b,w,cell*.14);x.fillRect(a,b+h-cell*.14,w,cell*.14);x.fillRect(a,b,cell*.12,h);x.fillRect(a+w-cell*.12,b,cell*.12,h);
+  box(a+cell*.2,b+cell*.24,w-cell*.4,h-cell*.48,8);x.fillStyle='#21141f';x.fill();x.strokeStyle=tone;x.lineWidth=2.5;x.stroke();
+  const big=cell>46;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${big?15:13}px Figtree,sans-serif`;
+  const l=wrapText(q.sign,w-cell*.4-10),lh=big?18:15,y=b+h/2-l.length*lh/2;
+  x.fillStyle=tone;x.font=`800 ${big?18:15}px Figtree,sans-serif`;x.fillText(q.name,a+w/2,y);
+  x.fillStyle='#fff1dc';x.font=`700 ${big?15:13}px Figtree,sans-serif`;l.forEach((s,i)=>x.fillText(s,a+w/2,y+lh*(i+1)+1))}
 function shaft(){
   const g=s.g,live=s.phase!=='ready',n0=Math.max(0,Math.floor(cam)-3),n1=Math.min(g.h-1,Math.ceil(cam+vh/cell));
   const open=(r,c)=>{const q=DeepDig.at(g,r,c);return q&&q.open};
   for(let r=n0;r<=n1;r++){if(g.t[r*W].beam)gallery(sy(r));for(let c=0;c<W;c++){
-    const t=g.t[r*W+c],a=sx(c),b=sy(r),mx=a+cell/2,my=b+cell/2;if(t.beam&&!t.open)continue;
+    const t=g.t[r*W+c],a=sx(c),b=sy(r),mx=a+cell/2,my=b+cell/2;if(t.beam&&!t.open||t.solid==='gate')continue;
+    if(t.solid&&t.solid!=='lock'){solid(t,a,b);continue}
     if(t.open){
       if(!t.beam){x.fillStyle=(r+c)%2?'#21141f':'#271924';x.fillRect(a,b,cell,cell);ART.back(x,t.k,a,b,cell,r,c);if(!open(r-1,c)){x.fillStyle='#0b060b88';x.fillRect(a,b,cell,cell*.14)}}
       if(t.boom){x.fillStyle='#ff5a4d33';x.beginPath();x.arc(mx,my,cell*.42,0,7);x.fill()}
@@ -175,7 +199,9 @@ function shaft(){
       if(s.phase==='over'&&live&&t.mine)mine(mx,my,cell);
       if(t.flag&&!(s.phase==='over'&&t.mine)){flagAt(mx,my,cell);if(s.phase==='over'){x.strokeStyle='#ff5a4d';x.lineWidth=4;x.beginPath();x.moveTo(a+8,b+8);x.lineTo(a+cell-8,b+cell-8);x.stroke()}}
       if(t.flag&&s.phase==='over'&&t.mine){x.strokeStyle='#3fe6c4';x.lineWidth=3;box(a+3,b+3,cell-6,cell-8,6);x.stroke()}
+      if(t.solid){x.fillStyle='#120a1177';x.fillRect(a,b,cell,cell)}
     }}}
+  for(const q of g.layers)if(q.fork&&q.fork.chosen<0&&q.fork.top>=n0&&q.fork.top-2<=n1){gate(q.fork,0);gate(q.fork,1)}
 }
 function draw(){
   x.save();x.fillStyle='#21141f';x.fillRect(0,0,vw,vh);
@@ -207,7 +233,7 @@ function events(){
   // A wide opening can collect a lot at once, so gains are shown as one total each.
   const all=G.events(),sum={};for(const e of all)if(e.t==='ore'||e.t==='air'){const q=sum[e.t]||(sum[e.t]={...e,n:0});q.n+=e.n}
   if(sum.ore)pop(sum.ore.r,sum.ore.c,'+'+sum.ore.n+' ore','#3fe6c4');if(sum.air)pop(sum.air.r+(sum.ore?.6:0),sum.air.c,'+'+sum.air.n+' air','#c9efff');
-  const cue={job:'setbonus',dig:'dig',ore:'ore',air:'air',boom:'boom',dud:'dud',crack:'dig',dynamite:'tnt',drill:'tnt',bug:'bug',laying:'laying',laid:'laid',kill:'kill',clang:'clang',tip:'tip',no:'no',buy:'buy',arrive:'layer',revive:'revive',relic:'relic',setbonus:'setbonus',over:'over',bomb:'tnt'};
+  const cue={job:'setbonus',dig:'dig',ore:'ore',air:'air',boom:'boom',dud:'dud',crack:'dig',dynamite:'tnt',drill:'tnt',bug:'bug',laying:'laying',laid:'laid',kill:'kill',clang:'clang',tip:'tip',no:'no',buy:'buy',arrive:'layer',revive:'revive',relic:'relic',setbonus:'setbonus',over:'over',bomb:'tnt',enter:'crate',out:'shrine',vein:'ore',cave:'boom'};
   for(const e of all){const k=PAL[(DeepDig.at(s.g,e.r??0,0)||s.g.t[0]).k];
     if(cue[e.t])snd(cue[e.t]);
     if(e.t==='flag')snd(e.on?'flag':'unflag');if(e.t==='swat')snd(e.boss?'bosshit':'swat');if(e.t==='loot')snd(e.id);
@@ -217,6 +243,9 @@ function events(){
     if(e.t==='gift')gifts.push({x:e.c,y:e.r,id:e.id,l:1});
     if(e.t==='loot')burst(e.r,e.c,'#ffd23f',26);
     if(e.t==='boom'){pop(e.r,e.c,'-'+e.n+' air','#ff8a7d');burst(e.r,e.c,'#ff5a4d',34);shake=.6;flash=.55}
+    if(e.t==='vein')burst(e.r,e.c,'#3fe6c4',14);
+    if(e.t==='cave'){pop(e.r,e.c,'Cave-in! -'+e.n+' air','#ff8a7d');burst(e.r,e.c,k[1],40);shake=.7;flash=.5}
+    if(e.t==='enter'){burst(e.r,e.c,'#8a5a36',50);shake=.35}
     if(e.t==='dud')pop(e.r,e.c,'No harm done','#3fe6c4');
     if(e.t==='dynamite'||e.t==='drill'||e.t==='bomb'){burst(e.r,e.c,'#ffd23f',40);shake=.4}
     if(e.t==='bug'){const d=DeepDig.BUGS[e.kind];if(d.boss)say(d.name,d.note,4500);else if(!taught.includes('<'+e.kind)){teach('<'+e.kind,d.name+'. '+d.note)}}
@@ -232,6 +261,9 @@ function events(){
     if(e.t==='arrive'){const d=G.def();save();say(d.name,`+${e.air} air${e.pay?`, +${e.pay} ore for your flags`:''}. ${d.note}`,4000)}
     if(e.t==='over')over();
   }
+  if(all.length&&s.phase==='dig'){
+    if(all.some(e=>e.t==='fork'))teach('fork','The shaft splits. Tap a door to pick your tunnel. The other one caves in.');
+    else if(!taught.includes('vein')&&s.g.t.slice(-60*W).some(t=>t.solid==='vein'&&G.near(t).some(q=>q.open)))teach('vein','A cracked vein. Hit it for the ore shown. The % is the chance it caves in on you. Each hit raises both.')}
 }
 
 // ---- panels
@@ -309,7 +341,7 @@ function act(p,alt,px,py){
     if(b&&b.d<cell*.62){G.swat(b.b.id);events();hud();return}}
   const t=DeepDig.at(s.g,p.r,p.c);if(!t)return;
   if(alt)G.flag(p.r,p.c);
-  else if(mode==='flag')t.open?G.dig(p.r,p.c):G.flag(p.r,p.c);
+  else if(mode==='flag')t.open||t.solid?G.dig(p.r,p.c):G.flag(p.r,p.c);
   else if(mode==='dig')G.dig(p.r,p.c);
   else if(G.use(mode,p.r,p.c))mode='dig';
   events();if(s.phase==='dig')aim();hud()}

@@ -69,7 +69,7 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
 #top button{width:44px;background:#21141fcc;display:grid;place-items:center;padding:0}
 #top svg{width:20px;height:20px}
 @media(max-width:560px){#top{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:8px;grid-auto-flow:column}#title p{font-size:16px}#title .home{gap:6px}.stay button{padding:10px 12px;font-size:16px;white-space:nowrap}.home button:not(.go){padding:8px 9px;font-size:15px}.home .go{padding:12px 18px;font-size:18px}body:has(#how:not([hidden])) #top{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.offer button{padding:8px 12px}.sheet>div{padding:18px}}
-@media(max-height:620px){#how li:nth-child(n+4){display:none}}
+@media(max-height:620px),(max-width:340px) and (max-height:760px){#how li:nth-child(n+4){display:none}}
 </style>
 </head>
 <body>
@@ -87,6 +87,7 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
   <li>You can only dig next to your tunnel. Air bubbles are always safe.</li>
   <li>Cave bugs lay new mines in the walls. Click a bug to swat it.</li>
   <li>If nothing can be worked out, the canary shows you a safe tile.</li>
+  <li>Where the shaft splits, pick a door. Risky tunnels pay more. Cracked veins pay more each hit, until they cave in.</li>
   <li>Ore and treasure are buried out of sight. Spend ore on gear any time. The shaft never ends.</li>
 </ul></div>
 <div id="camp" class="sheet" hidden><div><h2>Gear</h2><p>Your air is holding while you shop. New stock arrives with every layer.</p><div class="offer" id="offers"></div><div id="owned"></div><div class="row stay"><button id="reroll"></button><button class="go" id="leave">Keep digging</button></div></div></div>
@@ -269,9 +270,9 @@ const GEARDATA = (() => {
   const add = k => (v, n) => v + k * n;
   const mul = k => (v, n) => v * Math.pow(k, n);
   // The part of the shaft that belongs to the layer just entered, below its first two rows.
-  const fresh = (G, skip = 2) => { const g = G.s.g, l = g.layers[G.s.layer]; return g.t.filter(t => t.r >= l.start + skip && t.r < ((g.layers[G.s.layer + 1] || {}).start || g.h)); };
+  const fresh = (G, skip = 2) => { const g = G.s.g, l = g.layers[G.s.layer]; return g.t.filter(t => t.r >= l.start + skip && t.r < ((g.layers[G.s.layer + 1] || {}).start || g.h) && !t.solid); };
   const some = (G, list, k) => { const a = list.slice(), o = []; while (a.length && o.length < k) o.push(a.splice(Math.floor(G.rnd() * a.length), 1)[0]); return o; };
-  const flagUp = (G, list) => { let k = 0; for (const t of list) if (t.mine && !t.open && !t.flag) { t.flag = true; k++; } return k; };
+  const flagUp = (G, list) => { let k = 0; for (const t of list) if (t.mine && !t.open && !t.flag && !t.solid) { t.flag = true; k++; } return k; };
   const usable = (G, t) => !!t && (t.open || G.reach(t));
   // Counts up to a target, then returns true and starts again.
   const every = (G, key, target) => { const v = G.s.v; v[key] = (v[key] || 0) + 1; if (v[key] < target) return false; v[key] = 0; return true; };
@@ -398,7 +399,7 @@ const GEARDATA = (() => {
     let best = null, far = max + 1;
     for (let r = t.r - max; r <= t.r + max; r++) for (let c = t.c - max; c <= t.c + max; c++) {
       const q = G.at(r, c), d = Math.max(Math.abs(r - t.r), Math.abs(c - t.c));
-      if (q && !q.open && q.loot && d < far) { best = q; far = d; }
+      if (q && !q.open && !q.solid && q.loot && d < far) { best = q; far = d; }
     }
     return best;
   }
@@ -666,6 +667,37 @@ const JOBS = (() => {
   ];
 })();
 if (typeof module !== 'undefined') module.exports = JOBS;
+</script>
+<script>
+// Tunnels you choose between where the shaft splits. Each fork offers one calm tunnel and one risky one.
+// sign is the short promise painted on the door, and it must be true. text is shown once you are inside.
+// mines is added to the layer's mine rate. loot replaces the layer's rates for the kinds it names.
+// mod and on work like gear and count only while you are in the tunnel. end runs when you come out of the bottom.
+// veins is how many cracked veins stick out of the wall, and rich is how far along their pay already is.
+const TUNNELS = (() => {
+  const every = (G, k, dt, sec) => { const v = G.s.v; v[k] = (v[k] || 0) + dt; if (v[k] < sec) return false; v[k] = 0; return true; };
+  const ore = (G, n) => G.gain(n + Math.floor(G.s.layer / 2));
+  return [
+    { id: 'quiet', risky: false, name: 'Quiet tunnel', sign: 'Few mines', text: 'Far fewer mines in here.', mines: -.08 },
+    { id: 'airy', risky: false, name: 'Airy tunnel', sign: 'Lots of air', text: 'Air bubbles everywhere.', mines: -.02, loot: { air: .12 } },
+    { id: 'timber', risky: false, name: 'Propped tunnel', sign: 'Mines hit softer', text: 'Strong props. Mines knock out half as much air.', mines: -.02, mod: { blast: v => v * .5 } },
+    { id: 'breeze', risky: false, name: 'Breezy tunnel', sign: 'Air lasts longer', text: 'A draught from above. Air runs out 30% slower.', mines: -.02, mod: { drain: v => v * .7 } },
+
+    { id: 'gems', risky: true, name: 'Gassy gems', sign: 'Gems, but gas', text: 'Full of hidden gems. Air runs out 50% faster.', mines: 0, loot: { gem: .13 }, mod: { drain: v => v * 1.5 } },
+    { id: 'powder', risky: true, name: 'Powder store', sign: 'Crates, big blasts', text: 'Hidden crates of gear. Mines hit twice as hard.', mines: 0, loot: { crate: .07 }, mod: { blast: v => v * 2 } },
+    { id: 'nest', risky: true, name: 'Bug nest', sign: 'Bugs worth ore', text: 'Bugs keep coming. Each one you swat pays 3 more ore.', mines: -.03, mod: { swatOre: v => v + 3 },
+      on: { tick(G, dt) { if (every(G, 'nest', dt, 5) && G.s.bugs.length < 4) G.spawn('layer'); } } },
+    { id: 'vault', risky: true, name: 'Mined vault', sign: 'Rare gear, more mines', text: 'Packed with mines. Get through for a rare piece of gear.', mines: .05,
+      end(G) { G.give(G.rollGear('rare')); } },
+    { id: 'cracked', risky: true, name: 'Cracked tunnel', sign: 'Rich veins, cave-ins', text: 'Three rich veins. Hit them for ore, but they can cave in.', mines: .01, veins: 3, rich: 2 },
+    { id: 'hot', risky: true, name: 'Hot seam', sign: 'Ore, but keep moving', text: 'Ore pays 2 more. Stop digging for 4 seconds and you burn.', mines: 0, loot: { ore: .16 }, mod: { oreGain: v => v + 2 }, start(G) { G.s.v.hot = 0; },
+      on: { dig(G) { G.s.v.hot = 0; }, tick(G, dt) { if (every(G, 'hot', dt, 4)) { G.pop(G.s.miner.r, G.s.miner.c, '-5 air, hot', '#ff8a7d'); G.hurt(5, 'the heat got you'); } } } },
+    { id: 'cursed', risky: true, name: 'Shrine tunnel', sign: 'Cursed gear, more mines', text: 'Hidden shrines offer strong gear with a catch.', mines: .03, loot: { shrine: .07 } },
+    { id: 'long', risky: true, name: 'Toll tunnel', sign: 'Lose 20 air, win ore', text: 'It cost you 20 air to get in. Get through for a pile of ore.', mines: 0,
+      start(G) { G.hurt(Math.min(20, G.s.air - 1), 'the toll took your air'); }, end(G) { ore(G, 22); } },
+  ];
+})();
+if (typeof module !== 'undefined') module.exports = TUNNELS;
 </script>
 <script>
 // Progress between runs: miners, permanent upgrades, goals. Saved in localStorage.
@@ -1382,7 +1414,10 @@ const DeepDig = (() => {
   const { GEAR, SETS } = node ? require('./gear.js') : GEARDATA;
   const BUGS = node ? require('./bugs.js') : BUGDATA;
   const MT = node ? require('./meta.js') : META;
+  const TUN = node ? require('./forks.js') : TUNNELS;
   const JOBL = node ? require('./jobs.js') : JOBS;
+  // A cracked vein pays more with every hit, and each hit is likelier to bring the roof down.
+  const VEIN = { pay: [2, 3, 4, 6, 8, 11, 15, 20], risk: [0, .1, .2, .3, .4, .5, .6, .7] };
   const GEARBY = Object.fromEntries(GEAR.map(x => [x.id, x]));
   const BOTTLE = { id: 'air', name: 'Air bottle', text: 'Breathe in 30 air right now.', cost: 6, rarity: 'common', tags: ['air'] };
   const GROW = L => Math.pow(1.18, L) * Math.pow(1.01, L * L); // how much faster air runs out in layer L
@@ -1403,26 +1438,46 @@ const DeepDig = (() => {
     return o;
   }
   const count = (g, t) => near(g, t.r, t.c).reduce((n, q) => n + (q.mine ? 1 : 0), 0);
-  const reach = (g, t) => !t.open && near(g, t.r, t.c).some(q => q.open);
+  // solid tiles can't be dug the normal way: wall, gate (a tunnel door), lock (behind a door) or vein
+  const reach = (g, t) => !t.open && !t.solid && near(g, t.r, t.c).some(q => q.open);
 
   // The shaft is one grid that only ever grows. A layer is a run of rows added to the bottom of it, starting
   // with a timbered row that holds no mines.
   function addLayer(s) {
     const g = s.g, i = g.layers.length, kind = i % LAYERS.length, def = LAYERS[kind], lap = Math.floor(i / LAYERS.length);
     const h = 14 + Math.min(i, 13) * 2, dens = Math.min(.28, def.mines + lap * .02), start = g.h;
-    g.layers.push({ start, kind, lap }); g.h += h;
+    const L = { start, kind, lap }; g.layers.push(L); g.h += h;
+    // Most layers after the first open with a fork: two doors, two tunnels four wide, and a wall between them.
+    const fork = i > 0 && (i === 1 || !g.layers[i - 1].fork || rnd(s) < .75), len = 8 + Math.min(4, Math.floor(i / 3)), ids = [];
+    if (fork) {
+      for (const risky of rnd(s) < .5 ? [0, 1] : [1, 0]) ids.push(pick(s, TUN.filter(t => t.risky === !!risky && !(g.seen || []).includes(t.id))).id);
+      g.seen = ids; L.fork = { ids, top: start + 3, end: start + 3 + len, chosen: -1 };
+    }
     for (let k = 0; k < h; k++) for (let c = 0; c < W; c++) {
       const t = { r: start + k, c, k: kind, beam: !k, mine: false, open: false, flag: false, loot: null, tip: false, fresh: 0, boom: false, hard: 0 };
-      if (k > 0) {
+      const split = fork && k > 0 && k < 3 + len, side = c < 4 ? 0 : 1, tun = split && c !== 4 ? TUN.find(q => q.id === ids[side]) : null;
+      if (split && !tun) t.solid = 'wall';
+      else if (split && k < 3) { t.solid = 'gate'; t.side = side; }
+      else if (k > 0) {
         let x = rnd(s);
-        for (const id in def.loot) { if (x < def.loot[id]) { t.loot = id; break; } x -= def.loot[id]; }
+        const loot = tun && tun.loot ? { ...def.loot, ...tun.loot } : def.loot, rate = tun ? Math.max(.08, Math.min(.3, dens + tun.mines)) : dens;
+        // the first row behind a door always has a clear middle, so every tunnel opens without a guess
+        const clearing = tun ? k === 3 && c !== 0 && c !== 8 && c !== 3 && c !== 5 : !fork && k <= 2 && c >= 3 && c <= 5;
+        if (tun) { t.solid = 'lock'; t.side = side; }
+        for (const id in loot) { if (x < loot[id]) { t.loot = id; break; } x -= loot[id]; }
         if (!t.loot) {
-          if (rnd(s) < dens && !(k <= 2 && c >= 3 && c <= 5)) t.mine = true;
+          if (rnd(s) < rate && !clearing) t.mine = true;
           if (def.hard && k > 2 && rnd(s) < def.hard) t.hard = 1;
         }
       }
       g.t.push(t);
     }
+    // Cracked veins stand in for wall, so they never hide a mine and never get in the way of the numbers.
+    const vein = (r, c, n) => { const t = g.t[r * W + c]; t.solid = 'vein'; t.vein = n; t.mine = false; t.loot = null; t.hard = 0; };
+    if (fork) {
+      ids.forEach((id, side) => { const q = TUN.find(t => t.id === id); for (let n = 0; n < (q.veins || 0); n++) { const r = L.fork.top + 1 + Math.floor((n + .5) * (len - 1) / q.veins), c = side ? 8 : 0; vein(r, c, q.rich || 0); g.t[r * W + c].side = side; } });
+      if (rnd(s) < .6) vein(L.fork.top + 1 + Math.floor(rnd(s) * (len - 2)), 4, 0);
+    } else if (i > 0) vein(start + 4 + Math.floor(rnd(s) * (h - 6)), rnd(s) < .5 ? 0 : 8, 0);
   }
 
   // Only air pockets show through the rock, and they are always safe. In dark rock they only show close to the
@@ -1439,7 +1494,7 @@ const DeepDig = (() => {
   function prove(g, from = 0) {
     const id = t => t.r * W + t.c, safe = new Set(), mines = new Set();
     const all = from > 0 ? g.t.slice(from * W) : g.t;
-    for (const t of all) if (!t.open && (seen(g, t) || t.tip)) safe.add(id(t));
+    for (const t of all) if (!t.open && (seen(g, t) || t.tip || (t.solid && t.solid !== 'lock'))) safe.add(id(t));
     let cons = [];
     for (const t of all) if (t.open) {
       const v = near(g, t.r, t.c).filter(q => !q.open).map(id);
@@ -1507,6 +1562,8 @@ const DeepDig = (() => {
     const emit = (t, o) => { ev.push({ ...o, t }); };
     const own = id => s.gear[id] || 0;
     const here = () => g.layers[s.layer], def = () => LAYERS[here().kind];
+    // the tunnel you are in, if the shaft has split
+    const tunnel = () => s.in ? TUN.find(t => t.id === s.in.id) : null;
     const miner = MT.MINERS.find(m => m.id === s.minerId) || MT.MINERS[0];
     const tagged = tag => Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id] && (GEARBY[id].tags || []).includes(tag)).length;
     const sets = () => SETS.filter(x => tagged(x.tag) >= x.need);
@@ -1514,7 +1571,7 @@ const DeepDig = (() => {
     let list = null, listFor = -1;
     function sources() {
       if (list && listFor === s.layer) return list;
-      list = [[def(), 1], [miner, 1], ...s.perks.map(p => [MT.PERKS.find(q => q.id === p.id) || {}, p.n]),
+      const tun = tunnel(); list = [[def(), 1], ...(tun ? [[tun, 1]] : []), [miner, 1], ...s.perks.map(p => [MT.PERKS.find(q => q.id === p.id) || {}, p.n]),
         ...Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id]).map(id => [GEARBY[id], s.gear[id]]), ...sets().map(x => [x, 1])];
       listFor = s.layer; return list;
     }
@@ -1561,7 +1618,7 @@ const DeepDig = (() => {
     }
 
     function openOne(t) {
-      if (t.open) return;
+      if (t.open || t.solid) return;
       t.open = true; t.flag = false; t.tip = false; t.fresh = 0; t.hard = 0;
       if (!t.beam) s.depth = Math.max(s.depth, t.r);
       const id = t.loot; t.loot = null; t.was = id;
@@ -1574,11 +1631,34 @@ const DeepDig = (() => {
       const q = g.t.slice(Math.max(0, lowest() - 60) * W).filter(t => t.open && count(g, t) === 0);
       while (q.length) {
         const t = q.pop();
-        for (const n of near(g, t.r, t.c)) if (!n.open && !n.flag && !n.mine) { openOne(n); if (count(g, n) === 0) q.push(n); }
+        for (const n of near(g, t.r, t.c)) if (!n.open && !n.flag && !n.mine && !n.solid) { openOne(n); if (count(g, n) === 0) q.push(n); }
       }
+    }
+    // Picking a door seals the other tunnel, so it is a real choice. Nothing already dug is ever closed.
+    function choose(t) {
+      const f = (g.layers.find(l => l.fork && l.fork.top - 2 <= t.r && t.r < l.fork.end) || {}).fork, side = t.side; if (!f || f.chosen >= 0) return false;
+      f.chosen = side; s.in = { id: f.ids[side], end: f.end }; list = null;
+      for (const q of g.t.slice((f.top - 2) * W, f.end * W)) {
+        if (q.side == null) continue;
+        if (q.side === side) { if (q.solid !== 'vein') q.solid = null; }
+        else { q.solid = 'wall'; q.sealed = true; q.mine = false; q.loot = null; q.flag = false; q.vein = null; }
+      }
+      const q = tunnel(); emit('enter', { r: t.r, c: t.c, id: q.id }); say(q.name, q.text); changed(); if (q.start) q.start(G);
+      for (const q of g.t.slice((f.top - 2) * W, f.top * W)) if (q.side === side) openOne(q);
+      return true;
+    }
+    function leave() {
+      const q = tunnel(); s.in = null; list = null; changed(); emit('out', { r: s.miner.r, c: s.miner.c, id: q.id }); if (q.end) q.end(G);
+    }
+    const veinAt = t => ({ pay: VEIN.pay[Math.min(t.vein, 7)] + Math.floor(s.layer / 3), risk: VEIN.risk[Math.min(t.vein, 7)] });
+    function hitVein(t) {
+      const v = veinAt(t); s.idle = false; s.stuck = 0; emit('dig', { r: t.r, c: t.c });
+      if (rnd(s) < v.risk) { t.solid = 'wall'; t.sealed = true; t.vein = null; const n = 12 + s.layer; emit('cave', { r: t.r, c: t.c, n }); hurt(n, 'the roof came down on you'); return true; }
+      t.vein++; gain(v.pay, t.r, t.c); emit('vein', { r: t.r, c: t.c }); return true;
     }
     function after() {
       dirty = false; settle(); s.stuck = 0;
+      if (s.in && s.phase === 'dig' && g.t.slice(s.in.end * W, (s.in.end + 1) * W).some(t => t.open)) { leave(); settle(); }
       // Break through to the next timbered row and the dig simply carries on into the next layer.
       while (s.phase === 'dig') {
         const n = g.layers[s.layer + 1].start;
@@ -1596,24 +1676,29 @@ const DeepDig = (() => {
     function begin(row, info) {
       s.laid = 0; s.nextBug = def().every * .7; s.stuck = 0; changed(); stock();
       for (let c = 0; c < W; c++) openOne(g.t[row * W + c]);
+      if (here().fork) emit('fork', { r: row, c: 4 });
       hook('layer', info || { good: 0, bad: 0, pay: 0 });
       newJob();
       if (def().boss) spawn(def().boss, row);
     }
     function detonate(t) {
-      if (!t.mine || t.open) return;
+      if (!t.mine || t.open || t.solid) return;
       t.mine = false; t.boom = true; openOne(t); s.hits++;
       if (hook('blast', t)) { emit('dud', { r: t.r, c: t.c }); return; }
       const n = Math.max(1, Math.round(stat('blast')));
       emit('boom', { r: t.r, c: t.c, n }); hurt(n, 'a mine took the last of your air');
     }
-    function clear(t) { if (!t || t.open) return; t.mine = false; t.flag = false; openOne(t); dirty = true; }
+    function clear(t) { if (!t || t.open || t.solid) return; t.mine = false; t.flag = false; openOne(t); dirty = true; }
     function unMine(t) { if (t && t.mine) { t.mine = false; dirty = true; s.stuck = 0; } }
 
     function dig(r, c) {
       const t = at(g, r, c);
       if (s.phase !== 'dig' || !t) return false;
       if (t.open) return chord(t);
+      if ((t.solid === 'gate' || t.solid === 'vein') && near(g, r, c).some(q => q.open)) {
+        if (t.solid === 'vein') return hitVein(t);
+        s.idle = false; if (choose(t)) { s.miner = { r, c }; after(); return true; }
+      }
       if (t.flag || !reach(g, t)) { emit('no', { r, c }); return false; }
       for (const b of s.bugs) if (b.lay && b.lay.r === r && b.lay.c === c) { b.lay = null; b.wait = 3; }
       s.idle = false; s.miner = { r, c }; emit('dig', { r, c });
@@ -1622,7 +1707,7 @@ const DeepDig = (() => {
       hook('dig', t); after(); return true;
     }
     function chord(t) {
-      const ns = near(g, t.r, t.c), n = count(g, t), shut = ns.filter(q => !q.open && !q.flag);
+      const ns = near(g, t.r, t.c), n = count(g, t), shut = ns.filter(q => !q.open && !q.flag && !q.solid);
       s.miner = { r: t.r, c: t.c };
       if (!n || !shut.length || ns.filter(q => q.flag).length !== n) return false;
       s.idle = false; emit('dig', { r: t.r, c: t.c });
@@ -1631,7 +1716,7 @@ const DeepDig = (() => {
     }
     function flag(r, c) {
       const t = at(g, r, c);
-      if (s.phase !== 'dig' || !t || t.open) return false;
+      if (s.phase !== 'dig' || !t || t.open || t.solid) return false;
       t.flag = !t.flag; if (!t.flag) dirty = true; emit('flag', { r, c, on: t.flag }); hook('flag', t); return true;
     }
     function kill(b) {
@@ -1653,7 +1738,7 @@ const DeepDig = (() => {
     }
     function use(id, r, c) {
       const x = GEARBY[id]; if (s.phase !== 'dig' || !s.tools[id] || !x || !x.use) return false;
-      const t = r == null ? null : at(g, r, c); if (x.aim && !t) return false;
+      const t = r == null ? null : at(g, r, c); if (x.aim && !t) return false; if (t && t.solid) { emit('no', { r, c }); return false; }
       s.idle = false;
       if (!x.use(G, t)) { if (t) emit('no', { r, c }); return false; }
       s.tools[id]--; if (t && t.open) s.miner = { r, c };
@@ -1662,12 +1747,15 @@ const DeepDig = (() => {
     // Nobody is ever forced to guess: with nothing provable near the bottom, the canary marks a safe tile for free.
     function point() {
       const low = lowest(), known = prove(g, low - 30).safe;
-      const front = g.t.slice(Math.max(0, low - 60) * W).filter(t => reach(g, t) && !t.tip).sort((a, b) => b.r - a.r);
+      const all = g.t.slice(Math.max(0, low - 60) * W).filter(t => reach(g, t) && !t.tip).sort((a, b) => b.r - a.r);
+      // Only look near the bottom. If mines wall off the whole tunnel there, the last one is made safe instead.
+      const deep = all.filter(t => t.r >= low - 4), front = deep.length ? deep : all;
       let t = front.find(t => !t.mine && !t.flag && !known.has(t.r * W + t.c)) || front.find(t => !t.mine);
       if (!t) { t = front[0]; if (!t) return false; t.mine = false; dirty = true; }
       t.flag = false; t.tip = true; emit('tip', { r: t.r, c: t.c }); return true;
     }
     function hasMove() {
+      const f = here().fork; if (f && f.chosen < 0) return true; // the doors are always a move
       const low = lowest(), { safe } = prove(g, low - 30);
       return g.t.slice(Math.max(0, low - 4) * W).some(t => safe.has(t.r * W + t.c) && reach(g, t));
     }
@@ -1698,10 +1786,10 @@ const DeepDig = (() => {
       emit('buy', { r: s.miner.r, c: s.miner.c }); return true;
     }
     function reroll() { if (s.phase !== 'dig' || s.ore < 3) return false; s.ore -= 3; const a = s.offers[0]; stock(); s.offers[0] = a; return true; }
-    function start() { if (s.phase !== 'ready') return; s.phase = 'dig'; s.idle = true; begin(0); settle(); emit('layer', {}); }
+    function start() { if (s.phase !== 'ready') return; s.phase = 'dig'; s.idle = true; begin(0); emit('layer', {}); after(); }
 
     // ---- bugs: what each kind does lives in bugs.js, what they may do to the rock lives here
-    const plain = t => !t.open && !t.mine && !t.flag && !t.loot && !t.tip && !t.beam && near(g, t.r, t.c).every(q => !q.open || count(g, q) < 5);
+    const plain = t => !t.open && !t.solid && !t.mine && !t.flag && !t.loot && !t.tip && !t.beam && near(g, t.r, t.c).every(q => !q.open || count(g, q) < 5);
     const canLay = b => s.laid >= 5 + s.layer ? [] : near(g, b.r, b.c).filter(t => plain(t) && t.r >= lowest() - 5 && !s.bugs.some(o => o !== b && o.lay && o.lay.r === t.r && o.lay.c === t.c));
     function setMine(t) { if (!t || !plain(t) || s.laid >= 5 + s.layer) return false; t.mine = true; s.laid++; s.stuck = 0; hook('laid', t); return true; }
     function spawn(kind, row) {
@@ -1738,12 +1826,12 @@ const DeepDig = (() => {
       // Checked once per change, a moment after it, so the canary arrives as help and not as a spoiler.
       if (s.phase === 'dig' && s.stuck >= 0) { s.stuck += dt; if (s.stuck > 1) { if (!hasMove()) point(); s.stuck = -1; } }
     }
-    Object.assign(G, { job: jobInfo, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, def, stat, emit, say, pop, breathe, hurt, gain, clear, settle, detonate, setMine, unMine, spawn, kill, canLay, give, rollGear, sets, miner,
+    Object.assign(G, { job: jobInfo, tunnel, veinAt, start, dig, flag, swat, use, buy, reroll, tick, item, price, own, def, stat, emit, say, pop, breathe, hurt, gain, clear, settle, detonate, setMine, unMine, spawn, kill, canLay, give, rollGear, sets, miner,
       tip: point, low: lowest, rnd: () => rnd(s), pick: a => pick(s, a), at: (r, c) => at(g, r, c), near: t => near(g, t.r, t.c), count: t => count(g, t), reach: t => reach(g, t),
       events() { const e = ev; ev = []; return e; } });
     changed(); return G;
   }
-  return { W, LAYERS, TILES, GEAR, BUGS, create, wrap, prove, count, near, reach, seen, at };
+  return { W, TUNNELS: TUN, LAYERS, TILES, GEAR, BUGS, create, wrap, prove, count, near, reach, seen, at };
 })();
 if (typeof module !== 'undefined') module.exports = DeepDig;
 </script>
@@ -1808,11 +1896,34 @@ function surface(){
   x.fillStyle='#3a1c33';x.fillRect(a+2.3*u,y-1.3*u,1.9*u,1.3*u);poly([[a+2.1*u,y-1.25*u],[a+3.25*u,y-2.1*u],[a+4.4*u,y-1.25*u]],'#2b1526');x.fillStyle='#ffe9b0';x.fillRect(a+2.7*u,y-.9*u,u*.4,u*.4);x.fillRect(a+3.45*u,y-.9*u,u*.4,u*.4);
   x.fillStyle='#5b7a35';x.fillRect(0,y-u*.18,vw,u*.24);for(let i=0;i<vw/14;i++)poly([[i*14,y-u*.1],[i*14+4,y-u*(.25+h2(i,2)*.2)],[i*14+8,y-u*.1]],'#7fa044');x.restore();
 }
+// ---- forks: bedrock, rubble, cracked veins and the two doors
+function solid(t,a,b){
+  const p=PAL[t.k],z=cell,e=h2(t.r,t.c);x.fillStyle=p[3];x.fillRect(a,b,z,z);
+  if(t.sealed){for(let i=0;i<5;i++){const q=h2(t.r*5+i,t.c),w=h2(t.c*7+i,t.r),m=z*(.18+q*.1);box(a+w*(z-m*1.5),b+((i*.21+q*.16)%.8)*z,m*1.5,m,m*.35);x.fillStyle=i%2?p[2]:'#21141f77';x.fill()}}
+  else{box(a+1.5,b+1.5,z-3,z-3,z*.1);x.fillStyle=p[2]+'77';x.fill();x.strokeStyle='#21141f66';x.lineWidth=2;x.beginPath();x.moveTo(a+z*(.2+e*.3),b+3);x.lineTo(a+z*(.35+e*.3),b+z*.5);x.lineTo(a+z*(.15+e*.5),b+z-3);x.stroke()}
+  if(t.solid!=='vein')return;
+  const v=G.veinAt(t),near=G.near(t).some(q=>q.open);
+  box(a+2,b+2,z-4,z-4,z*.14);x.fillStyle='#21141f';x.fill();x.strokeStyle=near?'#ffd23f':'#a8842c';x.lineWidth=2.5;x.stroke();
+  x.strokeStyle='#3fe6c455';x.lineWidth=2;x.beginPath();x.moveTo(a+z*.2,b+4);x.lineTo(a+z*.4,b+z*.45);x.lineTo(a+z*.25,b+z-5);x.moveTo(a+z*.4,b+z*.45);x.lineTo(a+z*.85,b+z*.6);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';x.font="400 16px 'Bowlby One',Figtree,sans-serif";x.fillStyle='#3fe6c4';x.fillText('+'+v.pay,a+z/2,b+z*.33);
+  x.font='800 13px Figtree,sans-serif';x.fillStyle=v.risk?'#ffb0a6':'#fff1dc';x.fillText(Math.round(v.risk*100)+'%',a+z/2,b+z*.72)}
+function wrapText(t,w){const out=[''];for(const q of t.split(' ')){const n=out.length-1,l=out[n]?out[n]+' '+q:q;if(out[n]&&x.measureText(l).width>w)out.push(q);else out[n]=l}return out}
+function gate(f,side){
+  const q=DeepDig.TUNNELS.find(t=>t.id===f.ids[side]),a=sx(side?5:0),b=sy(f.top-2),w=cell*4,h=cell*2,tone=q.risky?'#ff8a7d':'#8df0a0';
+  x.fillStyle='#21141f';x.fillRect(a,b,w,h);
+  for(let i=0;i<8;i++){x.fillStyle=i%2?'#6b4226':'#77492b';x.fillRect(a+i*w/8,b,w/8,h)}
+  x.fillStyle='#4a2c1a';x.fillRect(a,b,w,cell*.14);x.fillRect(a,b+h-cell*.14,w,cell*.14);x.fillRect(a,b,cell*.12,h);x.fillRect(a+w-cell*.12,b,cell*.12,h);
+  box(a+cell*.2,b+cell*.24,w-cell*.4,h-cell*.48,8);x.fillStyle='#21141f';x.fill();x.strokeStyle=tone;x.lineWidth=2.5;x.stroke();
+  const big=cell>46;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${big?15:13}px Figtree,sans-serif`;
+  const l=wrapText(q.sign,w-cell*.4-10),lh=big?18:15,y=b+h/2-l.length*lh/2;
+  x.fillStyle=tone;x.font=`800 ${big?18:15}px Figtree,sans-serif`;x.fillText(q.name,a+w/2,y);
+  x.fillStyle='#fff1dc';x.font=`700 ${big?15:13}px Figtree,sans-serif`;l.forEach((s,i)=>x.fillText(s,a+w/2,y+lh*(i+1)+1))}
 function shaft(){
   const g=s.g,live=s.phase!=='ready',n0=Math.max(0,Math.floor(cam)-3),n1=Math.min(g.h-1,Math.ceil(cam+vh/cell));
   const open=(r,c)=>{const q=DeepDig.at(g,r,c);return q&&q.open};
   for(let r=n0;r<=n1;r++){if(g.t[r*W].beam)gallery(sy(r));for(let c=0;c<W;c++){
-    const t=g.t[r*W+c],a=sx(c),b=sy(r),mx=a+cell/2,my=b+cell/2;if(t.beam&&!t.open)continue;
+    const t=g.t[r*W+c],a=sx(c),b=sy(r),mx=a+cell/2,my=b+cell/2;if(t.beam&&!t.open||t.solid==='gate')continue;
+    if(t.solid&&t.solid!=='lock'){solid(t,a,b);continue}
     if(t.open){
       if(!t.beam){x.fillStyle=(r+c)%2?'#21141f':'#271924';x.fillRect(a,b,cell,cell);ART.back(x,t.k,a,b,cell,r,c);if(!open(r-1,c)){x.fillStyle='#0b060b88';x.fillRect(a,b,cell,cell*.14)}}
       if(t.boom){x.fillStyle='#ff5a4d33';x.beginPath();x.arc(mx,my,cell*.42,0,7);x.fill()}
@@ -1829,7 +1940,9 @@ function shaft(){
       if(s.phase==='over'&&live&&t.mine)mine(mx,my,cell);
       if(t.flag&&!(s.phase==='over'&&t.mine)){flagAt(mx,my,cell);if(s.phase==='over'){x.strokeStyle='#ff5a4d';x.lineWidth=4;x.beginPath();x.moveTo(a+8,b+8);x.lineTo(a+cell-8,b+cell-8);x.stroke()}}
       if(t.flag&&s.phase==='over'&&t.mine){x.strokeStyle='#3fe6c4';x.lineWidth=3;box(a+3,b+3,cell-6,cell-8,6);x.stroke()}
+      if(t.solid){x.fillStyle='#120a1177';x.fillRect(a,b,cell,cell)}
     }}}
+  for(const q of g.layers)if(q.fork&&q.fork.chosen<0&&q.fork.top>=n0&&q.fork.top-2<=n1){gate(q.fork,0);gate(q.fork,1)}
 }
 function draw(){
   x.save();x.fillStyle='#21141f';x.fillRect(0,0,vw,vh);
@@ -1861,7 +1974,7 @@ function events(){
   // A wide opening can collect a lot at once, so gains are shown as one total each.
   const all=G.events(),sum={};for(const e of all)if(e.t==='ore'||e.t==='air'){const q=sum[e.t]||(sum[e.t]={...e,n:0});q.n+=e.n}
   if(sum.ore)pop(sum.ore.r,sum.ore.c,'+'+sum.ore.n+' ore','#3fe6c4');if(sum.air)pop(sum.air.r+(sum.ore?.6:0),sum.air.c,'+'+sum.air.n+' air','#c9efff');
-  const cue={job:'setbonus',dig:'dig',ore:'ore',air:'air',boom:'boom',dud:'dud',crack:'dig',dynamite:'tnt',drill:'tnt',bug:'bug',laying:'laying',laid:'laid',kill:'kill',clang:'clang',tip:'tip',no:'no',buy:'buy',arrive:'layer',revive:'revive',relic:'relic',setbonus:'setbonus',over:'over',bomb:'tnt'};
+  const cue={job:'setbonus',dig:'dig',ore:'ore',air:'air',boom:'boom',dud:'dud',crack:'dig',dynamite:'tnt',drill:'tnt',bug:'bug',laying:'laying',laid:'laid',kill:'kill',clang:'clang',tip:'tip',no:'no',buy:'buy',arrive:'layer',revive:'revive',relic:'relic',setbonus:'setbonus',over:'over',bomb:'tnt',enter:'crate',out:'shrine',vein:'ore',cave:'boom'};
   for(const e of all){const k=PAL[(DeepDig.at(s.g,e.r??0,0)||s.g.t[0]).k];
     if(cue[e.t])snd(cue[e.t]);
     if(e.t==='flag')snd(e.on?'flag':'unflag');if(e.t==='swat')snd(e.boss?'bosshit':'swat');if(e.t==='loot')snd(e.id);
@@ -1871,6 +1984,9 @@ function events(){
     if(e.t==='gift')gifts.push({x:e.c,y:e.r,id:e.id,l:1});
     if(e.t==='loot')burst(e.r,e.c,'#ffd23f',26);
     if(e.t==='boom'){pop(e.r,e.c,'-'+e.n+' air','#ff8a7d');burst(e.r,e.c,'#ff5a4d',34);shake=.6;flash=.55}
+    if(e.t==='vein')burst(e.r,e.c,'#3fe6c4',14);
+    if(e.t==='cave'){pop(e.r,e.c,'Cave-in! -'+e.n+' air','#ff8a7d');burst(e.r,e.c,k[1],40);shake=.7;flash=.5}
+    if(e.t==='enter'){burst(e.r,e.c,'#8a5a36',50);shake=.35}
     if(e.t==='dud')pop(e.r,e.c,'No harm done','#3fe6c4');
     if(e.t==='dynamite'||e.t==='drill'||e.t==='bomb'){burst(e.r,e.c,'#ffd23f',40);shake=.4}
     if(e.t==='bug'){const d=DeepDig.BUGS[e.kind];if(d.boss)say(d.name,d.note,4500);else if(!taught.includes('<'+e.kind)){teach('<'+e.kind,d.name+'. '+d.note)}}
@@ -1886,6 +2002,9 @@ function events(){
     if(e.t==='arrive'){const d=G.def();save();say(d.name,`+${e.air} air${e.pay?`, +${e.pay} ore for your flags`:''}. ${d.note}`,4000)}
     if(e.t==='over')over();
   }
+  if(all.length&&s.phase==='dig'){
+    if(all.some(e=>e.t==='fork'))teach('fork','The shaft splits. Tap a door to pick your tunnel. The other one caves in.');
+    else if(!taught.includes('vein')&&s.g.t.slice(-60*W).some(t=>t.solid==='vein'&&G.near(t).some(q=>q.open)))teach('vein','A cracked vein. Hit it for the ore shown. The % is the chance it caves in on you. Each hit raises both.')}
 }
 
 // ---- panels
@@ -1963,7 +2082,7 @@ function act(p,alt,px,py){
     if(b&&b.d<cell*.62){G.swat(b.b.id);events();hud();return}}
   const t=DeepDig.at(s.g,p.r,p.c);if(!t)return;
   if(alt)G.flag(p.r,p.c);
-  else if(mode==='flag')t.open?G.dig(p.r,p.c):G.flag(p.r,p.c);
+  else if(mode==='flag')t.open||t.solid?G.dig(p.r,p.c):G.flag(p.r,p.c);
   else if(mode==='dig')G.dig(p.r,p.c);
   else if(G.use(mode,p.r,p.c))mode='dig';
   events();if(s.phase==='dig')aim();hud()}

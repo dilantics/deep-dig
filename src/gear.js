@@ -3,9 +3,9 @@ const GEARDATA = (() => {
   const add = k => (v, n) => v + k * n;
   const mul = k => (v, n) => v * Math.pow(k, n);
   // The part of the shaft that belongs to the layer just entered, below its first two rows.
-  const fresh = (G, skip = 2) => { const g = G.s.g, l = g.layers[G.s.layer]; return g.t.filter(t => t.r >= l.start + skip && t.r < ((g.layers[G.s.layer + 1] || {}).start || g.h)); };
+  const fresh = (G, skip = 2) => { const g = G.s.g, l = g.layers[G.s.layer]; return g.t.filter(t => t.r >= l.start + skip && t.r < ((g.layers[G.s.layer + 1] || {}).start || g.h) && !t.solid); };
   const some = (G, list, k) => { const a = list.slice(), o = []; while (a.length && o.length < k) o.push(a.splice(Math.floor(G.rnd() * a.length), 1)[0]); return o; };
-  const flagUp = (G, list) => { let k = 0; for (const t of list) if (t.mine && !t.open && !t.flag) { t.flag = true; k++; } return k; };
+  const flagUp = (G, list) => { let k = 0; for (const t of list) if (t.mine && !t.open && !t.flag && !t.solid) { t.flag = true; k++; } return k; };
   const usable = (G, t) => !!t && (t.open || G.reach(t));
   // Counts up to a target, then returns true and starts again.
   const every = (G, key, target) => { const v = G.s.v; v[key] = (v[key] || 0) + 1; if (v[key] < target) return false; v[key] = 0; return true; };
@@ -132,7 +132,7 @@ const GEARDATA = (() => {
     let best = null, far = max + 1;
     for (let r = t.r - max; r <= t.r + max; r++) for (let c = t.c - max; c <= t.c + max; c++) {
       const q = G.at(r, c), d = Math.max(Math.abs(r - t.r), Math.abs(c - t.c));
-      if (q && !q.open && q.loot && d < far) { best = q; far = d; }
+      if (q && !q.open && !q.solid && q.loot && d < far) { best = q; far = d; }
     }
     return best;
   }
