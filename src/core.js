@@ -48,9 +48,10 @@ const DeepDig = (() => {
     }
   }
 
-  // Ore and air pockets are always safe. In dark rock they only show close to the tunnel.
+  // Only air pockets show through the rock, and they are always safe. In dark rock they only show close to the
+  // tunnel. Ore and every other treasure is a surprise, found by digging. None of it ever sits on a mine.
   function seen(g, t) {
-    if (!t.loot || t.open) return false;
+    if (t.loot !== 'air' || t.open) return false;
     if (!LAYERS[t.k].dark) return true;
     const L = g.lamp || 2;
     for (let y = t.r - L; y <= t.r + L; y++) for (let x = t.c - L; x <= t.c + L; x++) { const q = at(g, y, x); if (q && q.open) return true; }
@@ -140,7 +141,7 @@ const DeepDig = (() => {
         ...Object.keys(s.gear).filter(id => s.gear[id] && GEARBY[id]).map(id => [GEARBY[id], s.gear[id]]), ...sets().map(x => [x, 1])];
       listFor = s.layer; return list;
     }
-    const BASE = { drain: 1, cap: 110, pocket: 12, oreGain: 1, price: 1, layerAir: 30, flagPay: 1, offers: 4, luck: 0, layTime: 3.4, bugEvery: 1, swatDamage: 1, swatOre: 0, lamp: 2 };
+    const BASE = { drain: 1, cap: 110, pocket: 12, oreGain: 1, price: 1, layerAir: 35, flagPay: 1, offers: 4, luck: 0, layTime: 3.4, bugEvery: 1, swatDamage: 1, swatOre: 0, lamp: 2 };
     function stat(k) {
       let v = k === 'blast' ? 16 + s.layer : BASE[k];
       for (const [x, n] of sources()) if (x.mod && x.mod[k]) v = x.mod[k](v, n, G);
@@ -188,7 +189,7 @@ const DeepDig = (() => {
       if (!t.beam) s.depth = Math.max(s.depth, t.r);
       const id = t.loot; t.loot = null; t.was = id;
       hook('open', t);
-      if (id) { TILES[id].open(G, t); if (id !== 'ore' && id !== 'air') emit('loot', { r: t.r, c: t.c, id }); hook('loot', t); }
+      if (id) { if (id !== 'air') emit('gift', { r: t.r, c: t.c, id }); TILES[id].open(G, t); if (id !== 'ore' && id !== 'air') emit('loot', { r: t.r, c: t.c, id }); hook('loot', t); }
     }
     const lowest = () => { for (let i = g.t.length - 1; i > 0; i--) if (g.t[i].open) return g.t[i].r; return 0; };
     // Zeros open their neighbours. Also run after a mine disappears, since that can turn a number into a zero.

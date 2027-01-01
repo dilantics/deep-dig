@@ -24,6 +24,7 @@ test('the shaft is one grid that only grows: nothing dug is ever lost, and play 
   const r=bot(i*13+2,.4,{maxLayer:6,check:G=>{const g=G.s.g,open=g.t.filter(t=>t.open).map(t=>t.r*W+t.c);phases.add(G.s.phase);A(G.s.depth>=deep);deep=G.s.depth;if(was)for(const k of was)A(g.t[k].open);was=open;A.equal(g.t.length,g.h*W);A(g.t.every((t,k)=>t.r*W+t.c===k));A.equal(g.layers.length,G.s.layer+2)}});
   A.equal(r.layer,6);A.deepEqual([...phases],['dig'])}});
 test('jobs can be finished and pay once',()=>{let done=0;for(let i=0;i<25;i++){const r=bot(i*5+3,.6,{maxLayer:5});done+=r.G.s.jobs||0;A(!r.G.s.job||r.G.s.job.n>=0)}A(done>5,'jobs done '+done)});
+test('only air shows through the rock, and no treasure sits on a mine',()=>{for(let i=0;i<40;i++){const G=D.create(i*9+1),s=G.s;G.start();for(const t of s.g.t){if(D.seen(s.g,t))A.equal(t.loot,'air');if(t.loot)A(!t.mine)}}});
 test('same seed gives same shaft',()=>A.deepEqual(D.create(5).s,D.create(5).s));
 test('a mine costs air, opens its tile, and numbers follow',()=>{const G=D.create(3),s=G.s;G.start();const m=s.g.t.filter(t=>t.mine);G.detonate(m[0]);const a=s.air;G.detonate(m[1]);A(s.air<a);A(m[1].open&&!m[1].mine)});
 test('bugs lay mines only in plain, unflagged rock',()=>{let n=0;for(let i=0;i<20;i++){const G=D.create(i),s=G.s;G.start();s.idle=false;s.nextBug=0;for(let k=0;k<600;k++){s.air=100;if(k%80===0)G.spawn('layer');G.tick(.1);for(const e of G.events())if(e.t==='laid'){n++;const t=D.at(s.g,e.r,e.c);A(t.mine&&!t.open&&!t.loot)}}}A(n>10)});

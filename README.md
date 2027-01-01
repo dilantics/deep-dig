@@ -5,7 +5,7 @@ A minesweeper roguelike down one endless mine shaft.
 Play it: https://dilantics.github.io/deep-dig/
 
 - Numbers count the mines touching a tile. Click to dig, right-click or hold to flag.
-- You can only dig next to your tunnel. Ore and air pockets are always safe.
+- You can only dig next to your tunnel. Air bubbles are always safe. Ore and treasure are buried out of sight.
 - Air is both the timer and your health. Mines knock some out, air pockets give some back.
 - Cave bugs lay new mines in the walls. Click a bug to swat it.
 - If nothing can be worked out, a canary shows you a safe tile, so you never have to guess.

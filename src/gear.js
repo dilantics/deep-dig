@@ -41,7 +41,7 @@ const GEARDATA = (() => {
     G1('coupon', 'Company scrip', 'Everything for sale costs 10% less.', 'common', 10, 2, ['ore'], { mod: { price: mul(.9) } }),
     G1('ribbon', 'Red ribbon', 'Each right flag pays 1 more ore when you finish a layer.', 'uncommon', 18, 1, ['flag', 'ore'], { mod: { flagPay: add(1) } }),
     G1('pebble', 'Lucky pebble', 'Better gear turns up more often.', 'common', 8, 3, ['luck'], { mod: { luck: add(.1) } }),
-    G1('wick', 'Long wick', 'See loot 2 tiles farther in dark rock.', 'common', 7, 2, ['light'], { mod: { lamp: add(2) } }),
+    G1('wick', 'Long wick', 'See air pockets 2 tiles farther in dark rock.', 'common', 7, 2, ['light'], { mod: { lamp: add(2) } }),
     G1('kneepads', 'Knee pads', 'Every 6th dig gives 3 air.', 'common', 10, 2, ['speed', 'air'], { on: { dig(G, t, n) { if (every(G, 'knee', 6)) G.breathe(3 * n); } } }),
     G1('three', 'Rule of three', 'Opening a 3 gives 1 air.', 'common', 9, 2, ['air', 'light'], { on: { open(G, t, n) { if (G.count(t) === 3) G.breathe(n); } } }),
     G1('stomper', 'Steel toecaps', 'Your swats hit 1 harder.', 'common', 9, 2, ['bug'], { mod: { swatDamage: add(1) } }),
@@ -84,7 +84,7 @@ const GEARDATA = (() => {
     G1('miser', 'Heavy pockets', 'Air runs out 1% slower per 2 ore you hold, up to 30%.', 'rare', 30, 1, ['ore', 'air'], { mod: { drain: (v, n, G) => v * (1 - Math.min(30, Math.floor(G.s.ore / 2)) / 100) } }),
     G1('toolbelt', 'Tinker kit', 'Each new layer gives you a random tool.', 'rare', 28, 1, ['luck', 'blast'], { on: { layer(G) { G.give(G.pick(['dynamite', 'drill', 'canary', 'spray'])); } } }),
     G1('honey', 'Honey trap', 'A golden bug turns up in every new layer.', 'rare', 24, 1, ['bug', 'luck'], { on: { layer(G) { G.spawn('golden'); } } }),
-    G1('magpie', 'Magpie', 'Every 10th dig also collects the nearest loot within 3 tiles.', 'rare', 26, 1, ['luck', 'light'], { on: { dig(G, t) { if (!every(G, 'magpie', 10)) return; const q = nearest(G, t, 3); if (q) { G.clear(q); G.settle(); } } } }),
+    G1('magpie', 'Magpie', 'Every 10th dig also finds the nearest treasure or air within 3.', 'rare', 26, 1, ['luck', 'light'], { on: { dig(G, t) { if (!every(G, 'magpie', 10)) return; const q = nearest(G, t, 3); if (q) { G.clear(q); G.settle(); } } } }),
     G1('lastgasp', 'Last gasp', 'Below 20 air, ore veins also give 10 air.', 'rare', 23, 1, ['air', 'ore'], { on: { loot(G, t) { if (t.was === 'ore' && G.s.air < 20) G.breathe(10); } } }),
 
     // ---- legendary
@@ -116,7 +116,7 @@ const GEARDATA = (() => {
       if (!usable(G, t)) return false; const a = [];
       for (let r = t.r - 2; r <= t.r + 2; r++) for (let c = t.c - 2; c <= t.c + 2; c++) { const q = G.at(r, c); if (q) a.push(q); }
       const k = flagUp(G, a); G.pop(t.r, t.c, k ? k + ' flagged' : 'No new mines', '#9fe0ff'); return true; }),
-    tool('grapple', 'Grapple x2', 'Collects the nearest loot within 4 tiles of where you aim.', 'uncommon', 13, 2, 'tile', ['luck', 'ore'], (G, t) => {
+    tool('grapple', 'Grapple x2', 'Finds the nearest treasure or air within 4 tiles of your aim.', 'uncommon', 13, 2, 'tile', ['luck', 'ore'], (G, t) => {
       if (!usable(G, t)) return false; const q = nearest(G, t, 4); if (!q) return false; G.clear(q); G.settle(); return true; }),
     tool('linecharge', 'Line charge', 'Clears a whole row from wall to wall, mines and all.', 'uncommon', 15, 1, 'tile', ['blast'], (G, t) => {
       if (!usable(G, t)) return false; const a = []; for (let c = 0; c < 9; c++) { const q = G.at(t.r, c); if (q) a.push(q); } return blow(G, a); }),
@@ -127,7 +127,7 @@ const GEARDATA = (() => {
       if (!t || t.open || !G.reach(t)) return false; if (t.mine) { if (t.flag) return false; t.flag = true; } else { G.clear(t); G.settle(); } return true; }),
   ];
 
-  // Closest undug loot to a tile, measured in tiles with diagonals counting as one.
+  // Closest undug treasure or air pocket to a tile, hidden or not, measured in tiles with diagonals counting as one.
   function nearest(G, t, max) {
     let best = null, far = max + 1;
     for (let r = t.r - max; r <= t.r + max; r++) for (let c = t.c - max; c <= t.c + max; c++) {

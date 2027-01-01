@@ -111,7 +111,7 @@ const BUGDATA = (() => {
         walk(G, b, .7, m);
       } },
 
-    glutton: { name: 'Glutton', note: 'Eats ore out of the wall. Swat it to get double back.', hp: 2, ore: 2, boss: false,
+    glutton: { name: 'Glutton', note: 'Sniffs out hidden ore and eats it. Swat it to get double back.', hp: 2, ore: 2, boss: false,
       act(G, b, dt) {
         wake(G, b, dt); if (b.ore == null) b.ore = 2;
         if (hurtNow(b)) b.chew = null;

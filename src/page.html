@@ -84,10 +84,10 @@ dt{font-size:13px;opacity:.8}dd{margin:0;font:400 24px/1.1 'Bowlby One',Figtree,
 <div id="title" class="sheet"><div><h1>Deep Dig</h1><p>One endless shaft, and your air is your life.</p><div class="home"><button class="go" id="start">Start digging</button><button id="more" hidden>Continue last dig</button></div><div class="home"><button id="miners">Miners</button><button id="works">Workshop</button><button id="goals">Goals</button><button id="daily">Daily shaft</button></div></div></div>
 <div id="how"><ul>
   <li>Numbers count the mines touching a tile. Click to dig, right-click or hold to flag.</li>
-  <li>You can only dig next to your tunnel. Ore and air pockets are always safe.</li>
+  <li>You can only dig next to your tunnel. Air bubbles are always safe.</li>
   <li>Cave bugs lay new mines in the walls. Click a bug to swat it.</li>
   <li>If nothing can be worked out, the canary shows you a safe tile.</li>
-  <li>Spend ore on gear whenever you like. The shaft never ends.</li>
+  <li>Ore and treasure are buried out of sight. Spend ore on gear any time. The shaft never ends.</li>
 </ul></div>
 <div id="camp" class="sheet" hidden><div><h2>Gear</h2><p>Your air is holding while you shop. New stock arrives with every layer.</p><div class="offer" id="offers"></div><div id="owned"></div><div class="row stay"><button id="reroll"></button><button class="go" id="leave">Keep digging</button></div></div></div>
 <div id="over" class="sheet" hidden><div><h2 id="ot"></h2><p id="op"></p><dl id="os"></dl><div id="won"></div><div class="row"><button id="shed">Workshop</button><button class="go" id="again">Dig again</button></div></div></div>
@@ -102,7 +102,7 @@ const PAL=DeepDig.LAYERS.map(l=>l.pal);
 const NUM=['','#8fd0ff','#8df0a0','#ffb199','#d9b3ff','#ffd966','#7ff0e4','#ffffff','#ffc0dc'];
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)$('how').querySelectorAll('li').forEach(l=>l.textContent=l.textContent.replace('Click to dig, right-click or hold','Tap to dig, hold').replace('Click','Tap'));
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-let G,s,vw=0,vh=0,cell=40,ox=0,top0=100,bot0=76,cam=-6,camTo=-6,hold=0,mode='dig',paused=false,muted=store.get('deepdig-mute')==='1',cur=null,parts=[],pops=[],shake=0,flash=0,miner={x:4,y:0},bugPos={},last=0,sayT=0,offer='',best=+store.get('deepdig-best')||0,clock=0;
+let G,s,vw=0,vh=0,cell=40,ox=0,top0=100,bot0=76,cam=-6,camTo=-6,hold=0,mode='dig',paused=false,muted=store.get('deepdig-mute')==='1',cur=null,parts=[],pops=[],gifts=[],shake=0,flash=0,miner={x:4,y:0},bugPos={},last=0,sayT=0,offer='',best=+store.get('deepdig-best')||0,clock=0;
 
 // ---- sound
 const snd=(n,o)=>{if(!muted)AUDIO.play(n,o)};
@@ -167,7 +167,7 @@ function shaft(){
     }else{
       const nr=DeepDig.reach(g,t),b0=s.bugs.find(q=>live&&q.lay&&q.lay.r===r&&q.lay.c===c),j=b0&&!calm?Math.sin(clock*45)*2:0;
       ART.rock(x,t,a+j,b,cell,PAL[t.k],nr&&live);
-      if(t.loot&&DeepDig.seen(g,t))ART.tile(x,t.loot,mx+j,my,cell,calm?0:clock);
+      if(t.loot&&(s.phase==='over'||DeepDig.seen(g,t)))ART.tile(x,t.loot,mx+j,my,cell,calm?0:clock);
       for(const q of s.bugs)for(const f of[q.chew,q.fuse])if(f&&f.r===r&&f.c===c){x.strokeStyle='#ffd23f';x.lineWidth=4;x.beginPath();x.arc(mx,my,cell*.36,-1.57,-1.57+6.28*(1-f.left/(f.full||1)));x.stroke()}
       if(b0){x.strokeStyle='#ff6fae';x.lineWidth=4;x.beginPath();x.arc(mx,my,cell*.32,-1.57,-1.57+6.28*(1-b0.left/b0.full));x.stroke();dot(mx,my,cell*.1,'#ff6fae')}
       if(t.fresh>0){x.globalAlpha=Math.min(1,t.fresh);box(a+4,b+4,cell-8,cell-10,cell*.14);x.strokeStyle='#ff6fae';x.lineWidth=3;x.setLineDash([5,4]);x.stroke();x.setLineDash([]);x.globalAlpha=1}
@@ -190,6 +190,7 @@ function draw(){
     if(cur){x.strokeStyle='#fff';x.lineWidth=3;box(sx(cur.c)+2,sy(cur.r)+2,cell-4,cell-4,6);x.stroke()}
   }
   for(const p of parts){x.globalAlpha=Math.max(0,p.l/p.m);x.fillStyle=p.f;x.fillRect(sx(p.x),sy(p.y),p.z,p.z)}
+  for(const p of gifts){const k=1-p.l,up=calm?0:Math.sin(Math.min(1,k*2)*1.57)*.7;x.globalAlpha=Math.min(1,p.l*3);ART.tile(x,p.id,sx(p.x)+cell/2,sy(p.y-up)+cell/2,cell*(calm?1:1+.35*Math.sin(Math.min(1,k*2)*3.14)),clock)}
   x.globalAlpha=1;x.textAlign='center';x.textBaseline='middle';
   for(const p of pops){x.globalAlpha=Math.min(1,p.l*2);x.font="400 18px 'Bowlby One',Figtree,sans-serif";x.lineWidth=5;x.strokeStyle='#21141f';x.lineJoin='round';const a=Math.max(50,Math.min(vw-50,sx(p.x)+cell/2)),b=sy(p.y)-(1-p.l)*22;x.strokeText(p.s,a,b);x.fillStyle=p.f;x.fillText(p.s,a,b)}
   x.globalAlpha=1;x.restore();
@@ -213,6 +214,7 @@ function events(){
     if(e.t==='say')say(e.title,e.text,3600);
     if(e.t==='pop')pop(e.r,e.c,e.text,e.color||'#fff1dc');
     if(e.t==='dig'||e.t==='crack'){burst(e.r,e.c,k[1],e.t==='crack'?12:7);hold=.2}
+    if(e.t==='gift')gifts.push({x:e.c,y:e.r,id:e.id,l:1});
     if(e.t==='loot')burst(e.r,e.c,'#ffd23f',26);
     if(e.t==='boom'){pop(e.r,e.c,'-'+e.n+' air','#ff8a7d');burst(e.r,e.c,'#ff5a4d',34);shake=.6;flash=.55}
     if(e.t==='dud')pop(e.r,e.c,'No harm done','#3fe6c4');
@@ -344,12 +346,13 @@ function frame(t){
     const e=1-Math.exp(-dt*14);miner.x+=(s.miner.c-miner.x)*e;miner.y+=(s.miner.r-miner.y)*e;cam+=(camTo-cam)*(1-Math.exp(-dt*9));
     for(const b of s.bugs){const p=bugPos[b.id]||(bugPos[b.id]={x:b.c,y:b.r});p.x+=(b.c-p.x)*e*.6;p.y+=(b.r-p.y)*e*.6}
     for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=18*dt}parts=parts.filter(p=>p.l>0);
+    for(const p of gifts)p.l-=dt*1.1;gifts=gifts.filter(p=>p.l>0);
     for(const p of pops)p.l-=dt*.9;pops=pops.filter(p=>p.l>0);
     shake=Math.max(0,shake-dt*1.6);flash=Math.max(0,flash-dt);hold=Math.max(0,hold-dt);
     if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on')}
   AUDIO.pause(paused||s.phase!=='dig');if(!muted&&!paused&&s.phase==='dig')AUDIO.music(s.g.layers[s.layer].kind,Math.max(0,1-s.air/35),s.bugs.some(b=>DeepDig.BUGS[b.kind].boss));
   draw();requestAnimationFrame(frame)}
-function fresh(daily){G=DeepDig.create(daily||Math.random()*2**31|0,{...META.setup(),daily:!!daily});s=G.s;beltKey='';$('more').hidden=!store.get('deepdig-run');mode='dig';cur=null;parts=[];pops=[];bugPos={};miner={x:4,y:0};aim(true)}
+function fresh(daily){G=DeepDig.create(daily||Math.random()*2**31|0,{...META.setup(),daily:!!daily});s=G.s;beltKey='';$('more').hidden=!store.get('deepdig-run');mode='dig';cur=null;parts=[];pops=[];gifts=[];bugPos={};miner={x:4,y:0};aim(true)}
 function boot(d){
   const st=document.createElement('style');st.textContent=META.css;document.head.append(st);AUDIO.mute(muted);
   if(d&&d.s&&d.s.g&&d.s.g.layers&&d.s.v&&d.s.phase!=='over'){fresh();G=DeepDig.wrap(d.s);s=G.s;miner={x:s.miner.c,y:s.miner.r}}else fresh();
